@@ -1,0 +1,30 @@
+# Copy this file to the repo root as `.kiroignore` (a direct write was blocked by
+# the workspace permission scope). Keeps Kiro's context clean; gitignore syntax.
+#
+# NOTE (IDE): also ensure Settings > "kiroAgent.agentIgnoreFiles" includes
+# [".gitignore", ".kiroignore"] so the file is honoured.
+
+node_modules/
+.venv/
+dist/
+build/
+.next/
+out/
+weights/
+models_cache/
+.hf_cache/
+ollama_models/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.gguf
+*.tflite
+eval/data/
+kb/raw/
+*.wav
+*.mp3
+*.mp4
+*.mov
+.env
+.env.*

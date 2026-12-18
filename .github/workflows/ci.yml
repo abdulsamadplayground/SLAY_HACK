@@ -1,0 +1,39 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.12" }
+      - name: Lint
+        run: uvx ruff check .
+      - name: Tests
+        run: |
+          if [ -f services/api/pyproject.toml ]; then
+            uv run --project services/api pytest -q
+          else
+            echo "api package not created yet; unit tests pending"
+          fi
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Scan history for secrets
+        run: |
+          ! grep -rInE "(github_pat_[A-Za-z0-9_]{20,}|sbp_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)" \
+            --exclude=.env --exclude=.env.example .
+  web:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Web lint/test (once apps/web exists)
+        run: |
+          if [ -f apps/web/package.json ]; then cd apps/web && npm ci && npm run lint --if-present && npm test --if-present; else echo "web app pending"; fi

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Model attributions reminder",
+      "trigger": "PostFileSave",
+      "description": "When a saved ml/ or services/ file loads or references a model, reminds to update ATTRIBUTIONS.md with model name, version and licence. Disable via .kiro/hooks/model-attributions-reminder.json.",
+      "matcher": "(^|/)(ml|services|eval)/.*\\.(py|ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "sh -c 'f=\"{{filePath}}\"; if grep -nE \"from_pretrained|torch\\.load|torchvision\\.models|YAMNet|yamnet|PANNs|panns|AST|CLAP|whisper|hf_hub|snapshot_download|pipeline\\(|ollama|genai|openai|anthropic\" \"$f\" >/dev/null 2>&1; then echo \"REMINDER: model artefact touched in {{filePath}} - record model name, version/revision, source URL and licence in ATTRIBUTIONS.md (licence-check skill)\"; fi; exit 0'",
+        "timeout": 30
+      }
+    }
+  ]
+}

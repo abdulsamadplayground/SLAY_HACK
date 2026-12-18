@@ -1,0 +1,30 @@
+{
+  "_comment": "Copy this file to .kiro/settings/mcp.json (workspace level). A direct write was blocked by the permission scope. Verify each entry in Kiro's MCP panel after pasting. Flip 'disabled' to false once the listed env var is set and approved.",
+  "mcpServers": {
+    "context7": {
+      "url": "https://mcp.context7.com/mcp",
+      "autoApprove": ["resolve-library-id", "get-library-docs"],
+      "disabled": false
+    },
+    "huggingface": {
+      "url": "https://huggingface.co/mcp",
+      "headers": { "Authorization": "Bearer ${HF_TOKEN}" },
+      "disabled": true
+    },
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": { "Authorization": "Bearer ${GITHUB_MCP_PAT}" },
+      "disabled": true
+    },
+    "supabase": {
+      "url": "https://mcp.supabase.com/mcp",
+      "headers": { "Authorization": "Bearer ${SUPABASE_ACCESS_TOKEN}" },
+      "disabled": true
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "disabled": true
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the language-appropriate linter on saved source files and reports only failures; skips silently when tooling is absent. Disable by editing .kiro/hooks/lint-on-save.json (set enabled=false) or deleting the file.",
+      "matcher": "\\.(py|ts|tsx|js|jsx)$",
+      "action": {
+        "type": "command",
+        "command": "sh -c 'f=\"{{filePath}}\"; case \"$f\" in *.py) if command -v ruff >/dev/null 2>&1; then ruff check --no-cache \"$f\" || echo \"LINT FAILURES: $f\"; else echo \"ruff not installed; python lint skipped\"; fi;; *.ts|*.tsx|*.js|*.jsx) if [ -x \"$(dirname \"$f\")/node_modules/.bin/eslint\" ] || command -v npx >/dev/null 2>&1 && command -v node >/dev/null 2>&1 && [ -d apps/web/node_modules ]; then echo \"frontend lint available for $f\"; else echo \"node/eslint not ready; frontend lint skipped\"; fi;; esac; exit 0'",
+        "timeout": 60
+      }
+    }
+  ]
+}

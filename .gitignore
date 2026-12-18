@@ -1,0 +1,62 @@
+# --- secrets / env ---
+.env
+.env.*
+!.env.example
+
+# --- node ---
+node_modules/
+dist/
+build/
+.next/
+out/
+.turbo/
+.vercel/
+
+# --- python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+uv.lock  # keep if you prefer locked deps: delete this line to commit it
+
+# --- model weights & caches (never commit) ---
+*.pt
+*.pth
+*.onnx
+*.bin
+*.safetensors
+*.gguf
+*.tflite
+weights/
+models_cache/
+.hf_cache/
+ollama_models/
+*.onnx_data
+
+# --- large media (raw evidence; eval data kept out of git) ---
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.mp4
+*.mov
+*.avi
+!docs/assets/*.png
+!docs/assets/*.jpg
+!docs/assets/*.svg
+
+# --- datasets ---
+eval/data/raw/
+kb/raw/
+*.csv.gz
+*.parquet
+
+# --- misc ---
+.DS_Store
+*.log
+coverage/
+playwright-report/
+test-results/
