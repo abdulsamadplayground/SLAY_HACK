@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-gray-100 text-ink font-sans antialiased;
+    margin: 0;
+    /* Respect notches on mobile (viewport-fit=cover). */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  /* Visible focus for keyboard users (WCAG AA). */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-verdict-safe;
+    outline-style: solid;
+  }
+
+  a {
+    @apply text-verdict-safe underline underline-offset-2;
+  }
+}
+
+@layer components {
+  /* Touch targets >= 44px (ui-guidelines). */
+  .tap-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
