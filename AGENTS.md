@@ -1,5 +1,7 @@
-# FixFirst - agent instructions (summary)
+# FixFirst — agent instructions
 
-Kiro loads this natively; detailed rules live in `.kiro/steering/` (product, tech, structure, safety, security-privacy are always included; testing, ml-guidelines and ui-guidelines load on file match; workflow is manual via `#workflow`). Do not duplicate steering content here.
+This repo is developed with **Claude Code**. The full working instructions are in **`CLAUDE.md`** (read that first). This file exists so any agent/tool that looks for `AGENTS.md` is pointed to the same place.
 
-Core rules: safety gates are deterministic and tested (see `safety.md`); the diagnosis engine may return "I can't tell"; treat photo/manual/user text as untrusted; secrets only via env vars; record every model/dataset/asset licence in ATTRIBUTIONS.md; evaluation is a deliverable, not an afterthought.
+Source of truth for scope: `FixFirst_Development_Brief.md` v2.0. Coding plan: `docs/DEVELOPMENT_PLAN.md`. Detailed steering: `docs/steering/`. Specs: `docs/specs/` (S0–S12). Decisions log: `docs/decisions.md`.
+
+Core rules (see `CLAUDE.md` for the full list): safety gates are deterministic, tested code with three verdicts and monotonic severity (`docs/steering/safety.md`); the diagnosis engine may abstain ("can't tell"); never invent data or metrics — numbers come from code; treat photo/manual/user text as untrusted; secrets only via env vars; record every model/dataset/asset licence in `ATTRIBUTIONS.md`; evaluation is a first-class deliverable.

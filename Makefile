@@ -1,10 +1,10 @@
-.PHONY: setup dev test lint eval pre-commit update-docs
+.PHONY: setup dev test lint eval ingest train pre-commit update-docs
 
 setup:
 	@sh scripts/setup.sh
 
 dev:
-	@echo "API: uv run --project services/api uvicorn fixfirst.main:app --reload (once code exists)"
+	@echo "API: uv run --project services/api uvicorn fixfirst.main:app --reload --port $${API_PORT:-8000} (once code exists)"
 	@echo "Web: cd apps/web && npm run dev (once code exists)"
 
 test:
@@ -12,7 +12,13 @@ test:
 
 lint:
 	@if command -v ruff >/dev/null 2>&1; then ruff check .; else echo "ruff missing - install with: uv tool install ruff"; fi
-	@if command -v node >/dev/null 2>&1 && [ -d apps/web/node_modules ]; then cd apps/web && npm run lint; else echo "web lint skipped (node/node_modules absent)"; fi
+	@if [ -x "$$HOME/.local/node/bin/node" ] && [ -d apps/web/node_modules ]; then cd apps/web && npm run lint; else echo "web lint skipped (node_modules absent)"; fi
+
+ingest:
+	@if [ -x .venv/bin/python ]; then .venv/bin/python -m ml.ingest; else echo "venv missing - run: make setup"; fi
+
+train:
+	@echo "builds retrieval index + trains/calibrates the outcome model into weights/ (spec S2, once code exists)"
 
 eval:
 	@echo "runs eval/scripts harness into eval/results/ once implemented (skill: run-evaluation)"

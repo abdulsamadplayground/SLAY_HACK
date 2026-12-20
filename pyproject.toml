@@ -1,0 +1,40 @@
+[project]
+name = "fixfirst"
+version = "0.1.0"
+description = "FixFirst — retrieval + calibrated outcome prediction over real repair records, with a deterministic safety gate."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "TBD" }
+
+# Offline/ML + data dependencies in use now (S1). API/ML libs (fastapi, pydantic,
+# scikit-learn, sentence-transformers, faiss-cpu, librosa) are added as their
+# specs land (S2+). Pinned for reproducibility per the brief.
+dependencies = [
+    "pandas==3.1.2",
+    "pyarrow==26.0.1",
+    "numpy==2.5.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "services", "ml"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["I"]  # import sorting

@@ -48,11 +48,17 @@ ollama_models/
 !docs/assets/*.jpg
 !docs/assets/*.svg
 
-# --- datasets ---
+# --- datasets (never commit raw ORA or derived subsets) ---
+data/raw/
+data/cleaned/
 eval/data/raw/
 kb/raw/
 *.csv.gz
 *.parquet
+# --- app database ---
+*.db
+*.sqlite
+*.sqlite3
 
 # --- misc ---
 .DS_Store

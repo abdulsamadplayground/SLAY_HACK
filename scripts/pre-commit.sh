@@ -12,7 +12,8 @@ echo "== type-check =="
 if [ -x .venv/bin/python ]; then (.venv/bin/python -m compileall -q services ml eval scripts) || status=1; else echo "python venv missing (skipped)"; fi
 
 echo "== unit tests =="
-PYT=$(command -v pytest || true); [ -z "$PYT" ] && [ -x .venv/bin/pytest ] && PYT=.venv/bin/pytest
+PYT=$(command -v pytest || true)
+if [ -z "$PYT" ] && [ -x .venv/bin/pytest ]; then PYT=.venv/bin/pytest; fi
 if [ -n "$PYT" ]; then "$PYT" -q || status=1; else echo "pytest missing (skipped)"; fi
 
 echo "== secrets scan =="
@@ -22,5 +23,9 @@ if grep -rInE "(github_pat_[A-Za-z0-9_]{20,}|sbp_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]
 else echo "no secrets detected"; fi
 
 echo "== large tracked files (>5MB) =="
-git ls-files 2>/dev/null | while IFS= read -r p; do [ -f "$p" ] || continue; sz=$(du -m "$p" 2>/dev/null | cut -f1); [ "${sz:-0}" -gt 5 ] && echo "$p ${sz}MB"; done
+git ls-files 2>/dev/null | while IFS= read -r p; do
+  [ -f "$p" ] || continue
+  sz=$(du -m "$p" 2>/dev/null | cut -f1)
+  if [ "${sz:-0}" -gt 5 ]; then echo "$p ${sz}MB"; fi
+done
 exit $status

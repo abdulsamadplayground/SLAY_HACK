@@ -1,54 +1,73 @@
 # FixFirst
 
-Hackathon entry (SLAY HACKS 2026, Devpost). A user records an audio clip and uploads photos of a faulty everyday device (washing machine, car warning lights/noises/leaks, cordless drill/power tool; other kitchen appliances at lower confidence). An open-model pipeline extracts evidence, applies deterministic safety gates before and after the LLM, returns a ranked diagnosis with honest confidence and cited evidence, builds an interactive explanation (photo overlay, exploded diagram, three.js viewer), suggests safe next steps, and hands a diagnosis passport to nearby technicians (seeded demo data, labelled fake).
+Hackathon entry — **SLAY HACKS 2026** (Devpost). A person describes a faulty everyday device (vacuum cleaner, power tool, small kitchen appliance) and can add photos and a short audio clip. FixFirst turns the evidence into a structured description, **retrieves similar real repair cases** from the Open Repair Alliance dataset, **estimates the likely repair outcome** (fixed / repairable / end-of-life) with calibrated probabilities, runs a **deterministic safety gate**, and returns a diagnosis report with an interactive Evidence Explorer, safe next steps, and real-world help.
+
+**The differentiator is justifiability.** Every claim is grounded in real repair records, and accuracy is measured on a held-out test set with honest limitations — not a single LLM guessing from a photo.
 
 ## Status
 
-Setup/skeleton only. No application code yet. Priorities and per-feature goals live in `.kiro/specs/*/goal.md`.
+Setup / skeleton. Source of truth for scope and specs is **`FixFirst_Development_Brief.md` v2.0**; the coding plan is `docs/DEVELOPMENT_PLAN.md`. Per-feature goals live in `docs/specs/*/goal.md`; steering in `docs/steering/`; agent instructions in `CLAUDE.md`.
 
 ## Architecture (planned)
 
-`apps/web` (Next.js mobile-first PWA) -> `services/api` (FastAPI pipeline: capture quality checks -> device identification via label OCR -> pre-LLM safety gate -> evidence extraction (audio descriptors, vision findings, symptom answers) -> retrieval over `kb/` (pgvector) -> diagnosis engine (strict JSON schema, "I can't tell" allowed) -> post-LLM safety gate -> explanation builder -> next steps -> technician matching -> outcome loop) -> Supabase (Postgres, auth, storage, pgvector).
+```
+apps/web (React + Vite PWA, mobile-first)
+  -> services/api (FastAPI)
+       intake & validation (size/type limits, EXIF strip, consent)
+       -> evidence extractors (text normaliser, optional photo VLM, librosa audio descriptor)
+       -> safety gate (YAML rules, pre + post, 3 verdicts, monotonic)
+       -> retrieval (sentence-transformers embeddings + FAISS/NumPy over the ORA subset)
+       -> outcome predictor (scikit-learn, calibrated)
+       -> explanation service (LLM provider abstraction + validators + template fallback)
+       -> passport builder (JSON / HTML / PDF)
+       -> help service (repair-cafe links; OSM Overpass proxy — Should)
+  -> SQLite (cases, feedback, jobs, safety events) + file store (temp media) + vector index file
+Offline jobs: ingest, train, evaluate (scripts, not part of the runtime)
+```
 
 ## Setup (this machine)
 
-Requires: uv (present), git (present). Node.js is not yet installed; install it before web work and before enabling the Playwright MCP server.
+Requires: `uv` (present), `git` (present), Node ≥ 22 (installed user-space at `~/.local/node/bin`). No Homebrew; ffmpeg is provided via a PyPI package in the venv when the audio path is built.
 
 ```
-make setup    # creates .venv (Python 3.12) via uv
-cp .env.example .env   # fill placeholders; never commit .env
-make dev      # once code exists
+make setup            # creates .venv (Python 3.12) via uv
+cp .env.example .env  # fill placeholders; never commit .env
+make dev              # once code exists
 make test / make lint / make eval / make pre-commit / make update-docs
 ```
 
-## Models used
+## Data
 
-None adopted yet. Candidates (audio feasibility spec): YAMNet, PANNs, AST, CLAP; OCR: PaddleOCR or Tesseract; LLM: open model via Ollama with optional hosted fallback. Every adoption must be recorded in `ATTRIBUTIONS.md` (licence-check skill) with licence copies under `LICENSES/` where required.
+Open Repair Alliance v0.3 (Jul 2026), **CC BY-SA 4.0** — 416,282 electrical/electronic records. Pulled via the `openrepair/data` GitHub repo (Git LFS) into `data/raw/` (gitignored, never committed). Derived artefacts (cleaned subset, embeddings, model) are adaptations under the same licence.
+
+## Models
+
+Embeddings: a multilingual MiniLM / e5-small sentence-transformer (choose by validation). LLM: an OpenAI-compatible hosted free-tier model (explanation only), with local Ollama as a dev fallback and a **fully functional no-LLM template mode**. Every adoption is recorded in `ATTRIBUTIONS.md` with its licence.
 
 ## Evaluation
 
-First-class deliverable: top-1/top-3 accuracy per category, safety-gate recall, calibration, baseline vs plain chatbot, photo/audio/both ablation, honest failure analysis; outputs under `eval/results/` via `make eval`.
+First-class deliverable: accuracy / macro-F1 / log loss / Brier / calibration per category, with 95% bootstrap CIs on random and temporal splits, baselines (majority, TF-IDF, kNN) vs the pipeline, abstention coverage-vs-accuracy, a leakage audit, safety-gate recall, and honest failure analysis. Regenerated by `make eval` into `eval/results/`.
 
 ## Safety
 
-Deterministic gates (code, unit-tested) run before and after the LLM. Exactly three verdicts: Safe to try / Check before proceeding / Do not DIY. Hard stops (mains electricity, gas, brakes, steering, airbags, fuel, hybrid/EV high voltage, swollen batteries, fire/smoke) never receive repair steps. See `.kiro/steering/safety.md`.
+Deterministic gates (code, unit-tested) run before and after the LLM. Exactly three verdicts: `SAFE_TO_TRY` / `CHECK_FIRST` / `DO_NOT_DIY`. Hard stops (burning smell, smoke, exposed wiring, swollen battery, water in mains, etc.) never receive DIY steps. Severity is monotonic. See `docs/steering/safety.md`.
 
 ## Privacy
 
-Consent before recording; EXIF stripped at ingest; retention limits (7 days demo / 30 days default); coarse location only until a technician match is accepted; photo/manual text treated as untrusted input.
+Consent before upload; EXIF stripped at ingest; raw media deleted after 24 h / on session end unless saved; coarse location only; text-only to hosted LLM providers by default. No real personal data in the public demo.
 
-## Demo access (to be filled at deployment)
+## Real-world help
 
-- user: `TO_ADD`
-- technician: `TO_ADD`
-- admin: `TO_ADD`
+Repair-café / community-repair link-outs; a shareable diagnosis passport (HTML, printable PDF, pre-filled mailto); optional OpenStreetMap nearby listings (Should). No booking integration exists. The technician portal is a thin, clearly-labelled demo; all technician/admin data is seeded and marked fake.
 
-Note: all technician records in the demo are seeded and labelled as fake.
+## Demo access (filled at deployment)
+
+- user: `TO_ADD`  · technician: `TO_ADD`  · admin: `TO_ADD`
 
 ## Licences
 
-See `ATTRIBUTIONS.md` for the running table of models, datasets and 3D assets with sources and licences.
+See `ATTRIBUTIONS.md` for the running table of models, datasets and assets. ORA (CC BY-SA 4.0) and OpenStreetMap (ODbL) are credited in-app.
 
 ## Tooling for agents
 
-Steering in `.kiro/steering/` (always: product, tech, structure, safety, security-privacy; file-match: testing, ml-guidelines, ui-guidelines; manual: workflow). Skills in `.kiro/skills/`. Save-time hooks in `.kiro/hooks/`. MCP config template at `docs/mcp-workspace-config.template.json` (copy to `.kiro/settings/mcp.json`).
+This project was scaffolded for Kiro; it is now developed with Claude Code. `.kiro/steering/` and `.kiro/specs/` are read as reference/steering. Skills in `.kiro/skills/`, save-hooks in `.kiro/hooks/`. See `docs/decisions.md` (ADR-6) for the pivot.
