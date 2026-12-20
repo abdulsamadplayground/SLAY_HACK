@@ -189,7 +189,7 @@ rules:
     emergency: false
     applies_to: [vacuum_cleaner, power_tool]
     match:
-      any_text: ["swollen battery", "battery is swollen", "battery swelling", "bulging battery", "battery is bulging", "leaking battery", "battery leaking", "hot battery", "battery is hot", "battery overheating", "battery gets very hot", "puffed up battery", "battery is puffy", "swolen battery", "battery is swolen"]
+      any_text: ["swollen battery", "battery is swollen", "battery swelling", "bulging battery", "battery is bulging", "leaking battery", "battery leaking", "hot battery", "battery is hot", "battery overheating", "battery gets very hot", "puffed up battery", "battery is puffy", "swolen battery", "battery is swolen", "swollen", "looks swollen", "hot on the charger", "gets hot on charge"]
       any_flag: ["swollen_battery", "leaking_battery", "hot_battery"]
     negations: ["battery is fine", "battery not swollen", "battery is not hot"]
     escalation: >-
