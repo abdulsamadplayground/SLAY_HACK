@@ -4,7 +4,12 @@ setup:
 	@sh scripts/setup.sh
 
 dev:
-	@echo "API: uv run --project services/api uvicorn fixfirst.main:app --reload --port $${API_PORT:-8000} (once code exists)"
+	@if [ -x .venv/bin/uvicorn ]; then \
+		echo "API: http://localhost:$${API_PORT:-8000}/api/health"; \
+		PYTHONPATH=services/api .venv/bin/uvicorn fixfirst.main:app --reload --port $${API_PORT:-8000}; \
+	else \
+		echo "venv missing - run: make setup (or: uv run --project services/api uvicorn fixfirst.main:app)"; \
+	fi
 	@echo "Web: cd apps/web && npm run dev (once code exists)"
 
 test:

@@ -6,13 +6,20 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "TBD" }
 
-# Offline/ML + data dependencies in use now (S1). API/ML libs (fastapi, pydantic,
-# scikit-learn, sentence-transformers, faiss-cpu, librosa) are added as their
-# specs land (S2+). Pinned for reproducibility per the brief.
+# Offline/ML + data dependencies in use now (S1). ML libs (scikit-learn,
+# sentence-transformers, faiss-cpu, librosa) are added as their specs land (S2+).
+# API libs (S0/S4/S5) added below. Pinned for reproducibility per the brief.
 dependencies = [
     "pandas==3.1.2",
     "pyarrow==26.0.1",
     "numpy==2.5.5",
+    # --- API / diagnosis service (S0, S4, S5) ---
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "pydantic==2.10.4",
+    "pyyaml==6.0.2",
+    "httpx==0.28.1",
+    "python-multipart==0.0.20",
 ]
 
 [project.optional-dependencies]
