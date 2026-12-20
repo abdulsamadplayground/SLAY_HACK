@@ -1,0 +1,88 @@
+{
+  "is_fixture": true,
+  "mode": "llm",
+  "category": "vacuum_cleaner",
+  "category_label": "Vacuum cleaner",
+  "safety": {
+    "verdict": "SAFE_TO_TRY",
+    "rule_id": "VAC_NO_HARDSTOP",
+    "reason": "No burning smell, smoke, hot battery, or exposed wiring was reported, and no sealed mains housing needs opening. The checks below are safe with the vacuum unplugged."
+  },
+  "outcome": {
+    "abstained": false,
+    "predicted": "fixed",
+    "probabilities": { "fixed": 0.58, "repairable": 0.27, "end_of_life": 0.15 },
+    "ci95": { "fixed": [0.5, 0.66], "repairable": [0.2, 0.34], "end_of_life": [0.1, 0.21] }
+  },
+  "stats": {
+    "n": 128,
+    "outcome_counts": { "fixed": 74, "repairable": 33, "end_of_life": 21 },
+    "barrier_counts": {
+      "No spare part available": 9,
+      "Repair too expensive": 7,
+      "Not economical to repair": 5
+    },
+    "by_country": { "GBR": 80, "USA": 30, "NZL": 18 },
+    "by_year": { "2021": 20, "2022": 44, "2023": 64 }
+  },
+  "causes": [
+    {
+      "id": "cause-blockage",
+      "title": "Blocked hose or filter reducing suction",
+      "description": "Loss of suction with no unusual noise most often traces to a clogged hose, full bin, or a dirty filter in similar cases.",
+      "supporting_case_ids": ["CASE-1042", "CASE-1198", "CASE-1377"]
+    },
+    {
+      "id": "cause-brushbar",
+      "title": "Jammed or worn brush bar",
+      "description": "Hair and thread wound around the brush bar can stall it; several matched repairs were resolved by clearing or replacing the brush bar.",
+      "supporting_case_ids": ["CASE-1256"]
+    }
+  ],
+  "similar_cases": [
+    { "case_id": "CASE-1042", "snippet": "Suction dropped off; found the hose packed with pet hair. Cleared it and suction returned.", "category": "vacuum_cleaner", "country": "GBR", "year": 2023, "outcome": "fixed", "similarity": 0.91 },
+    { "case_id": "CASE-1198", "snippet": "Filter was grey and clogged. Washed and dried it overnight, works like new.", "category": "vacuum_cleaner", "country": "GBR", "year": 2022, "outcome": "fixed", "similarity": 0.88 },
+    { "case_id": "CASE-1256", "snippet": "Brush bar would not spin. Removed wound-up thread, spins freely again.", "category": "vacuum_cleaner", "country": "USA", "year": 2023, "outcome": "fixed", "similarity": 0.85 },
+    { "case_id": "CASE-1377", "snippet": "Weak suction; cleaned filter and emptied bin but only partly improved. Likely motor wear.", "category": "vacuum_cleaner", "country": "NZL", "year": 2022, "outcome": "repairable", "similarity": 0.8 },
+    { "case_id": "CASE-1401", "snippet": "Motor bearing noisy and suction gone. Part no longer sold for this model.", "category": "vacuum_cleaner", "country": "GBR", "year": 2021, "outcome": "end_of_life", "similarity": 0.74, "barrier": "No spare part available" },
+    { "case_id": "CASE-1455", "snippet": "Intermittent cut-out. Replaced the power switch, back in service.", "category": "vacuum_cleaner", "country": "USA", "year": 2023, "outcome": "repairable", "similarity": 0.72 }
+  ],
+  "next_steps": [
+    {
+      "action_id": "vac-unplug-inspect",
+      "text": "Unplug the vacuum before any check.",
+      "preconditions": ["Device is switched off"]
+    },
+    {
+      "action_id": "vac-clear-hose",
+      "text": "Detach the hose and look through it for blockages; clear any debris.",
+      "stop_if": ["You see scorch marks or smell burning", "The hose is hot"]
+    },
+    {
+      "action_id": "vac-clean-filter",
+      "text": "Remove and clean (or wash and fully dry) the filter per the manual.",
+      "stop_if": ["The filter is cracked or crumbling"]
+    }
+  ],
+  "help": [
+    { "name": "Find a Repair Café near you", "url": "https://www.repaircafe.org/en/visit/", "kind": "repair_cafe" },
+    { "name": "iFixit vacuum repair guides", "url": "https://www.ifixit.com/Device/Vacuum", "kind": "guide" }
+  ],
+  "limitations": [
+    "Outcome odds are calibrated estimates from similar past repairs, not a guarantee for your specific unit.",
+    "Retrieval is limited to English-language records from GB, US, CA, NZ, AU and IE in the current data subset.",
+    "Photo and audio findings are machine guesses and are labelled unverified."
+  ],
+  "evidence": {
+    "text": "My upright vacuum lost most of its suction over the last week. No strange smell. It still turns on normally.",
+    "photos": [
+      { "label": "What we noticed", "note": "Possible debris visible at the hose inlet.", "unverified": true }
+    ],
+    "audio": { "descriptor": "Steady motor hum, no grinding or rattling detected.", "note": "8-second clip", "unverified": true }
+  },
+  "meta": {
+    "request_id": "fixture-vacuum-001",
+    "generated_at": "2026-12-20T00:00:00Z",
+    "dataset_version": "ORA v0.3 (202607, eee)"
+  }
+}
