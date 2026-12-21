@@ -84,9 +84,10 @@ function argmax(
 
 function toSafety(api: ApiDiagnosisReport): SafetyBlock {
   const escalationText = (api.escalation ?? []).join(" ").trim();
-  const isHardStop = api.verdict === "DO_NOT_DIY";
+  const verdict = api.verdict ?? "CHECK_FIRST";
+  const isHardStop = verdict === "DO_NOT_DIY";
   return {
-    verdict: api.verdict,
+    verdict,
     rule_id: api.safety_rule_ids?.[0],
     // Emergency text lives in escalation[] on the API; surface it in the
     // emergency block when the gate flagged one.
@@ -101,12 +102,14 @@ function toSafety(api: ApiDiagnosisReport): SafetyBlock {
 }
 
 function toCauses(api: ApiDiagnosisReport): Cause[] {
-  return (api.candidate_causes ?? []).map((c, i) => ({
-    id: `cause-${i}`,
-    title: c.text,
-    description: "",
-    supporting_case_ids: c.supporting_case_ids ?? [],
-  }));
+  return (api.candidate_causes ?? [])
+    .filter((c) => c && (c.text ?? "").trim().length > 0)
+    .map((c, i) => ({
+      id: `cause-${i}`,
+      title: c.text,
+      description: "",
+      supporting_case_ids: c.supporting_case_ids ?? [],
+    }));
 }
 
 function toSimilarCases(api: ApiDiagnosisReport): SimilarCase[] {
@@ -123,10 +126,14 @@ function toSimilarCases(api: ApiDiagnosisReport): SimilarCase[] {
 }
 
 function toHelp(api: ApiDiagnosisReport): HelpLink[] {
-  return (api.help ?? []).map((h) => ({
-    name: h.note ? `${h.name} — ${h.note}` : h.name,
-    url: h.url || undefined,
-  }));
+  return (api.help ?? [])
+    .map((h): HelpLink | null => {
+      // Real API sends objects; tolerate a plain string (older shape) too.
+      if (typeof h === "string") return h ? { name: h } : null;
+      if (!h || !h.name) return null;
+      return { name: h.note ? `${h.name} — ${h.note}` : h.name, url: h.url || undefined };
+    })
+    .filter((h): h is HelpLink => h !== null);
 }
 
 function toEvidence(api: ApiDiagnosisReport): EvidenceBlock | undefined {
@@ -148,26 +155,32 @@ function toEvidence(api: ApiDiagnosisReport): EvidenceBlock | undefined {
   return { text: ev.text, photos, audio };
 }
 
-/** Map a backend DiagnosisReport into the UI's report shape. */
+/**
+ * Map a backend DiagnosisReport into the UI's report shape. Tolerant by design:
+ * every field is optional-guarded so a drifted or partial payload degrades to an
+ * empty section rather than throwing (a 200 with a valid report must always
+ * render). The real contract is services/api/fixfirst/schema.py.
+ */
 export function adaptReport(api: ApiDiagnosisReport): DiagnosisReport {
-  const sampleSize = api.outcome.sample_size ?? 0;
+  const outcome = api.outcome ?? { abstained: true };
+  const sampleSize = outcome.sample_size ?? 0;
   return {
     is_fixture: false,
-    mode: api.mode,
-    category: api.category,
-    category_label: categoryLabel(api.category),
+    mode: api.mode ?? "template",
+    category: api.category ?? "",
+    category_label: categoryLabel(api.category ?? ""),
     headline: api.headline || undefined,
     summary: api.summary || undefined,
     disclaimer: api.disclaimer,
     safety: toSafety(api),
     outcome: {
-      abstained: api.outcome.abstained,
-      probabilities: api.outcome.probabilities ?? undefined,
-      predicted: argmax(api.outcome.probabilities),
-      abstain_reason: api.outcome.note,
+      abstained: outcome.abstained ?? !outcome.probabilities,
+      probabilities: outcome.probabilities ?? undefined,
+      predicted: argmax(outcome.probabilities),
+      abstain_reason: outcome.note,
       sample_size: sampleSize || undefined,
-      calibrated: api.outcome.calibrated,
-      basis: api.outcome.basis,
+      calibrated: outcome.calibrated,
+      basis: outcome.basis,
     },
     stats: deriveStats(api.similar_cases ?? []),
     causes: toCauses(api),

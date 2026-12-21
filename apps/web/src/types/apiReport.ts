@@ -91,7 +91,8 @@ export interface ApiDiagnosisReport {
   candidate_causes?: ApiCause[];
   safe_steps?: ApiSafeStep[];
   escalation?: string[];
-  help?: ApiHelpResource[];
+  // Real API returns HelpResource objects; string tolerated for older payloads.
+  help?: (ApiHelpResource | string)[];
   limitations?: string[];
   evidence?: ApiEvidence | null;
   safety_rule_ids?: string[];
