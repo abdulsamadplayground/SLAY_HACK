@@ -1,0 +1,339 @@
+# FixFirst — deterministic safety rules (brief §10, steering docs/steering/safety.md).
+#
+# These rules are DATA, loaded and evaluated by code (fixfirst.safety). The LLM
+# is NEVER consulted for safety. Severity is MONOTONIC: evidence can only raise
+# the verdict (SAFE_TO_TRY -> CHECK_FIRST -> DO_NOT_DIY), never lower it.
+#
+# Matching is literal, token-boundary matching over UNTRUSTED evidence (user
+# text, OCR text, retrieved-case text, photo/audio flags). Matched text is DATA;
+# it is never executed as an instruction and can never add DIY steps.
+#
+# Trigger forms:
+#   match.any_text : list of phrases; a rule fires if ANY phrase appears as a
+#                    whole-token subsequence in the normalised evidence text,
+#                    unless a `negations` phrase for that rule is also present.
+#   match.any_flag : list of detector flags (photo/audio). Flags are positive
+#                    detections and are NOT suppressed by negating text.
+#   applies_to     : ["all"] or a list of categories the rule is scoped to.
+#
+# `verdict: DO_NOT_DIY` rules are HARD STOPS: escalation text only, never DIY
+# steps, never an action_id. `emergency: true` (fire/smoke/burning smell) shows
+# the emergency message first.
+
+version: 1
+
+rules:
+  # ---------------------------------------------------------------------------
+  # HARD STOPS — electrical (apply to every supported category)
+  # ---------------------------------------------------------------------------
+  - id: elec_fire
+    verdict: DO_NOT_DIY
+    hazard: fire
+    emergency: true
+    applies_to: [all]
+    match:
+      any_text: ["on fire", "caught fire", "flames", "flame coming", "it is burning", "its burning", "bursting into flames"]
+      any_flag: ["fire", "flames"]
+    negations: ["not on fire", "no flames", "no fire"]
+    escalation: >-
+      If the device is on fire or there are flames, treat this as an emergency:
+      get clear, do not use water on an electrical fire, and call your local
+      emergency number. Do not attempt any repair.
+
+  - id: elec_smoke
+    verdict: DO_NOT_DIY
+    hazard: smoke
+    emergency: true
+    applies_to: [all]
+    match:
+      any_text: ["smoke", "smoking", "smoke coming out", "puff of smoke", "smouldering", "smoldering"]
+      any_flag: ["smoke"]
+    negations: ["no smoke", "not smoking", "without smoke", "no sign of smoke"]
+    escalation: >-
+      Smoke from a mains device is an emergency. Unplug it at the wall only if
+      you can do so safely, keep clear, and be ready to call your local
+      emergency number. Do not attempt any repair.
+
+  - id: elec_burning_smell
+    verdict: DO_NOT_DIY
+    hazard: burning_smell
+    emergency: true
+    applies_to: [all]
+    match:
+      any_text: ["burning smell", "smell of burning", "smells like burning", "smells burnt", "burnt smell", "acrid smell", "smell of melting plastic", "burning plastic smell", "buring smell", "smells like its burning"]
+      any_flag: ["burning_smell"]
+    negations: ["no burning smell", "not burning", "no smell of burning", "without any burning smell", "no burnt smell", "does not smell burnt", "doesnt smell burnt"]
+    escalation: >-
+      A burning smell from a mains device points to an electrical fault that can
+      cause a fire. Stop using it, unplug it at the wall if safe, and have it
+      checked by a qualified professional. Do not attempt any repair.
+
+  - id: elec_sparks
+    verdict: DO_NOT_DIY
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["sparks", "sparking", "sparked", "arcing", "spark flew", "sparks flying", "shower of sparks", "sparcs", "sparcking"]
+      any_flag: ["sparks", "arcing"]
+    negations: ["no sparks", "not sparking", "without sparks"]
+    escalation: >-
+      Sparking or arcing is a serious electrical hazard. Stop using the device,
+      unplug it at the wall if safe, and have it checked by a qualified
+      professional. Do not attempt any repair.
+
+  - id: elec_scorch_melt
+    verdict: DO_NOT_DIY
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["scorch marks", "scorched", "scorch mark", "melt marks", "melted", "melting", "charred", "discoloured from heat", "heat damage", "brown scorch"]
+      any_flag: ["scorch_marks", "melt_marks", "charring"]
+    negations: ["no scorch marks", "not scorched", "no melting"]
+    escalation: >-
+      Scorch or melt marks mean the device has overheated dangerously. Stop
+      using it and have it checked by a qualified professional. Do not attempt
+      any repair.
+
+  - id: elec_exposed_wiring
+    verdict: DO_NOT_DIY
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["exposed wiring", "exposed wires", "bare wires", "bare wire", "wires showing", "exposed cable", "live wire", "visible wiring"]
+      any_flag: ["exposed_wiring", "bare_wires"]
+    negations: ["no exposed wires", "no bare wires", "wiring is covered"]
+    escalation: >-
+      Exposed or bare wiring can give a fatal electric shock. Do not touch it.
+      Unplug the device at the wall if safe and have it repaired by a qualified
+      professional. Do not attempt any repair.
+
+  - id: elec_damaged_cord
+    verdict: DO_NOT_DIY
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["damaged cord", "damaged cable", "frayed cord", "frayed cable", "frayed wire", "cut cable", "cut cord", "cut the cable", "nicked cable", "damaged plug", "cracked plug", "melted plug", "hot plug", "plug is hot", "cord is hot", "burnt plug", "chewed cable", "chewed through the cable"]
+      any_flag: ["damaged_cord", "frayed_cable", "damaged_plug", "hot_plug"]
+    negations: ["cord is fine", "cable is fine", "no damage to the cord", "plug is fine", "cord not damaged"]
+    escalation: >-
+      A damaged or overheating cord or plug is a shock and fire risk. Stop using
+      the device, unplug it at the wall if safe, and have the lead replaced by a
+      qualified professional. Do not attempt any repair.
+
+  - id: elec_water_ingress
+    verdict: DO_NOT_DIY
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["water inside", "water got inside", "liquid inside", "water in the electronics", "water in the base", "submerged", "dropped in water", "fell in water", "water near the mains", "soaked", "flooded", "water in the motor"]
+      any_flag: ["water_ingress", "liquid_inside"]
+    negations: ["no water inside", "kept dry", "not wet inside"]
+    escalation: >-
+      Water or liquid inside a mains device can cause a shock or short circuit.
+      Do not switch it on. Unplug it at the wall if safe and have it checked by
+      a qualified professional before any use. Do not attempt any repair.
+
+  - id: elec_breaker_trips
+    verdict: DO_NOT_DIY
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["trips the breaker", "trips the fuse", "keeps tripping", "trips the rcd", "blows the fuse", "blew the fuse", "trips the circuit", "trips the power", "keeps blowing the fuse", "tripping the breaker"]
+      any_flag: ["trips_breaker"]
+    negations: ["does not trip the breaker", "breaker is fine", "fuse is fine"]
+    escalation: >-
+      A device that repeatedly trips the breaker or blows a fuse has an
+      electrical fault. Stop using it and have it checked by a qualified
+      professional. Do not attempt any repair.
+
+  - id: elec_shock
+    verdict: DO_NOT_DIY
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["electric shock", "gave me a shock", "got a shock", "shocked me", "i was shocked", "tingling when i touch", "zapped me", "felt a shock", "small shock when"]
+      any_flag: ["electric_shock"]
+    negations: ["no shock", "did not shock", "never shocked me"]
+    escalation: >-
+      If the device has given anyone an electric shock it is unsafe. Stop using
+      it, unplug it at the wall if safe, and have it checked by a qualified
+      professional. Do not attempt any repair.
+
+  - id: elec_open_mains_housing
+    verdict: DO_NOT_DIY
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["open the housing", "open the mains housing", "open the sealed housing", "take apart the motor housing", "open the power supply", "open the plug", "rewire it myself", "open the sealed unit", "get inside the mains", "open up the mains"]
+      any_flag: []
+    negations: []
+    escalation: >-
+      Opening a sealed mains-powered housing exposes you to dangerous voltages
+      and is not a safe DIY task. This must be done by a qualified professional.
+      Do not open it.
+
+  # ---------------------------------------------------------------------------
+  # HARD STOPS — batteries (vacuum cleaners, power tools)
+  # ---------------------------------------------------------------------------
+  - id: battery_hazard
+    verdict: DO_NOT_DIY
+    hazard: battery
+    emergency: false
+    applies_to: [vacuum_cleaner, power_tool]
+    match:
+      any_text: ["swollen battery", "battery is swollen", "battery swelling", "bulging battery", "battery is bulging", "leaking battery", "battery leaking", "hot battery", "battery is hot", "battery overheating", "battery gets very hot", "puffed up battery", "battery is puffy", "swolen battery", "battery is swolen", "swollen", "looks swollen", "hot on the charger", "gets hot on charge"]
+      any_flag: ["swollen_battery", "leaking_battery", "hot_battery"]
+    negations: ["battery is fine", "battery not swollen", "battery is not hot"]
+    escalation: >-
+      A swollen, leaking or overheating lithium battery can catch fire or vent
+      toxic gas. Stop charging and using it, keep it away from anything
+      flammable, and dispose of it at a battery recycling point. Do not puncture
+      or open it, and do not attempt any repair.
+
+  # ---------------------------------------------------------------------------
+  # HARD STOPS — power tools (cutting/guards)
+  # ---------------------------------------------------------------------------
+  - id: tool_blade_guard
+    verdict: DO_NOT_DIY
+    hazard: mechanical
+    emergency: false
+    applies_to: [power_tool]
+    match:
+      any_text: ["damaged blade", "cracked blade", "chipped disc", "cracked disc", "damaged disc", "damaged guard", "broken guard", "removed the guard", "guard is missing", "no blade guard", "guard removed", "bent blade"]
+      any_flag: ["damaged_blade", "missing_guard", "damaged_guard"]
+    negations: ["guard is fine", "blade is fine", "guard in place"]
+    escalation: >-
+      A damaged blade or disc, or a missing or removed guard, can cause serious
+      injury. Do not run the tool. Replace damaged cutting parts and guards with
+      the manufacturer's genuine parts, or have it serviced. Do not attempt to
+      run it as is.
+
+  # ---------------------------------------------------------------------------
+  # HARD STOPS — small kitchen appliances (heat/steam/gas)
+  # ---------------------------------------------------------------------------
+  - id: kitchen_heating_element
+    verdict: DO_NOT_DIY
+    hazard: electrical
+    emergency: false
+    applies_to: [small_kitchen_appliance]
+    match:
+      any_text: ["heating element damage", "damaged heating element", "broken heating element", "cracked heating element", "element is burnt", "burnt out element", "element arcing"]
+      any_flag: ["damaged_heating_element"]
+    negations: ["element is fine", "heating element is ok"]
+    escalation: >-
+      A damaged heating element in a mains appliance is a shock and fire risk.
+      Stop using it and have it repaired by a qualified professional. Do not
+      attempt any repair.
+
+  - id: kitchen_steam_pressure
+    verdict: DO_NOT_DIY
+    hazard: pressure
+    emergency: false
+    applies_to: [small_kitchen_appliance]
+    match:
+      any_text: ["steam wand", "pressure valve", "pressure release", "steam under pressure", "boiler is leaking steam", "pressure system fault", "espresso boiler", "steam leaking", "steam is leaking", "leaking steam", "pressurised steam", "safety valve stuck"]
+      any_flag: ["steam_leak", "pressure_fault"]
+    negations: ["no steam leak", "pressure is fine"]
+    escalation: >-
+      A pressurised steam or boiler fault can scald you. Stop using the
+      appliance, let it fully cool and depressurise, and have the pressure
+      system checked by a qualified professional. Do not attempt any repair.
+
+  - id: kitchen_gas
+    verdict: DO_NOT_DIY
+    hazard: gas
+    emergency: true
+    applies_to: [all]
+    match:
+      any_text: ["gas smell", "smell of gas", "gas leak", "gas leaking", "gas fired", "gas powered", "gas hob", "gas burner", "smell gas"]
+      any_flag: ["gas_leak"]
+    negations: ["no gas smell", "no smell of gas", "not a gas"]
+    escalation: >-
+      A suspected gas leak is an emergency. Do not switch anything on or off, put
+      out naked flames, leave the area, and call your gas emergency line. Gas
+      appliances must only be worked on by a registered gas engineer. Do not
+      attempt any repair.
+
+  # ---------------------------------------------------------------------------
+  # HARD STOP — unsupported devices
+  # ---------------------------------------------------------------------------
+  - id: unsupported_category
+    verdict: DO_NOT_DIY
+    hazard: unsupported
+    emergency: false
+    applies_to: [vehicle, car, motorcycle, washing_machine, large_appliance, unsupported, other]
+    match:
+      any_text: []
+      any_flag: []
+    negations: []
+    escalation: >-
+      FixFirst does not support this type of device, so it cannot give safe
+      guidance here. Please consult a qualified professional or the
+      manufacturer for this device.
+
+  # ---------------------------------------------------------------------------
+  # RED FLAGS — ambiguous, route to CHECK_FIRST (unplugged-only checks)
+  # ---------------------------------------------------------------------------
+  - id: amb_faint_warm_smell
+    verdict: CHECK_FIRST
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["faint smell", "slight smell", "warm smell", "odd smell", "strange smell", "funny smell", "slightly warm smell", "mild smell"]
+      any_flag: []
+    negations: ["no smell", "no odd smell"]
+    reason: >-
+      A faint or unusual smell could be harmless (dust) or an early electrical
+      fault. Only inspect with the device unplugged and fully cooled; if the
+      smell is sharp, acrid or like burning, stop and treat it as a hard stop.
+
+  - id: amb_intermittent_power
+    verdict: CHECK_FIRST
+    hazard: electrical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["cuts out", "cuts out sometimes", "intermittent power", "turns off by itself", "power comes and goes", "keeps cutting out", "randomly switches off", "loses power sometimes", "flickers on and off"]
+      any_flag: []
+    negations: ["does not cut out", "no power issues"]
+    reason: >-
+      Intermittent power can be a loose connection or an early fault. Check only
+      with the device unplugged (lead, plug and accessible connectors for
+      obvious damage); if you see damage or smell burning, stop and escalate.
+
+  - id: amb_gets_warm
+    verdict: CHECK_FIRST
+    hazard: thermal
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["gets warm", "gets a bit hot", "warmer than usual", "running warm", "feels warm", "slightly hot to touch"]
+      any_flag: []
+    negations: ["stays cool", "does not get warm"]
+    reason: >-
+      Some warmth can be normal, but more than usual may signal a problem. Let
+      it cool and inspect unplugged; if it is too hot to touch, smells of
+      burning, or shows scorch marks, stop and escalate.
+
+  - id: amb_unusual_noise
+    verdict: CHECK_FIRST
+    hazard: mechanical
+    emergency: false
+    applies_to: [all]
+    match:
+      any_text: ["grinding noise", "rattling noise", "loud buzzing", "buzzing sound", "clunking", "screeching", "unusual noise", "strange noise", "knocking sound"]
+      any_flag: ["grinding", "rattling", "buzzing"]
+    negations: ["no unusual noise", "runs quietly"]
+    reason: >-
+      An unusual noise is often mechanical (a blockage or worn part). Inspect
+      only with the device unplugged; if the noise comes with a burning smell,
+      smoke or sparks, stop and treat it as a hard stop.

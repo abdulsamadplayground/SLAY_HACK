@@ -9,6 +9,9 @@ license = { text = "TBD" }
 # Offline/ML + data dependencies. S1 = pandas/pyarrow/numpy. S2 adds the
 # retrieval + outcome-model stack (scikit-learn, sentence-transformers). The
 # index is exact NumPy cosine, so no faiss dependency (ADR-11). Pinned for repro.
+# Offline/ML + data dependencies in use now (S1). ML libs (scikit-learn,
+# sentence-transformers, faiss-cpu, librosa) are added as their specs land (S2+).
+# API libs (S0/S4/S5) added below. Pinned for reproducibility per the brief.
 dependencies = [
     "pandas==3.1.2",
     "pyarrow==26.0.1",
@@ -16,6 +19,13 @@ dependencies = [
     "scikit-learn==1.7.2",
     "scipy==1.16.2",
     "sentence-transformers==5.1.2",
+    # --- API / diagnosis service (S0, S4, S5) ---
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "pydantic==2.10.4",
+    "pyyaml==6.0.2",
+    "httpx==0.28.1",
+    "python-multipart==0.0.20",
 ]
 
 [project.optional-dependencies]

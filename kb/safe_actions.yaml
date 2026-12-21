@@ -1,0 +1,81 @@
+# FixFirst — curated safe-action library (brief §10, steering docs/steering/safety.md).
+#
+# The system may recommend ONLY actions from this library, keyed by `id`. The
+# LLM never invents steps: it may reference an action by its `id`, and code
+# substitutes the curated `text`. A DO_NOT_DIY (hard-stop) report NEVER contains
+# any action_id — escalation text only.
+#
+# Every action here must be safe with the device UNPLUGGED (or battery removed)
+# and must not require opening a mains-powered housing. `preconditions` and
+# `stop_if` are shown to the user. < 15 actions per category.
+
+version: 1
+
+# Actions that apply to any supported category.
+common:
+  - id: common_unplug_cool
+    text: "Switch the device off and unplug it at the wall (or remove the battery). Let it cool fully before touching it."
+    preconditions: ["Device is accessible"]
+    stop_if: ["You see scorch marks, smell burning, or the plug is hot"]
+  - id: common_check_power
+    text: "Check the obvious power basics: that the socket works (try another appliance), the plug fuse is intact, and any switch on the lead or wall is on."
+    preconditions: ["Device is unplugged while you inspect the plug and lead"]
+    stop_if: ["The plug or lead is damaged, discoloured, or hot"]
+  - id: common_inspect_lead
+    text: "With the device unplugged, run the full length of the lead through your fingers, looking for cuts, fraying, kinks, or exposed wire."
+    preconditions: ["Device is unplugged"]
+    stop_if: ["You find any damage to the lead or plug — stop and have the lead replaced professionally"]
+  - id: common_read_manual
+    text: "Check the manufacturer's manual or support page for a troubleshooting section and any reset procedure for your model."
+    preconditions: []
+    stop_if: ["The manual says the fault needs a service centre"]
+
+vacuum_cleaner:
+  - id: vac_empty_clear
+    text: "Empty the dust container or bag and clear any visible blockage from the inlet, hose, and wand."
+    preconditions: ["Device is unplugged or battery removed"]
+    stop_if: ["The blockage is inside a sealed motor housing"]
+  - id: vac_clean_filters
+    text: "Remove and clean the filters following the manual. Let washable filters dry completely (often 24 hours) before refitting."
+    preconditions: ["Device is unplugged or battery removed"]
+    stop_if: ["A filter is torn or will not come clean"]
+  - id: vac_check_brushroll
+    text: "Clear hair and thread wrapped around the brush roll, and check it spins freely by hand."
+    preconditions: ["Device is unplugged or battery removed"]
+    stop_if: ["The brush roll is cracked or will not turn"]
+  - id: vac_reseat_battery
+    text: "On a cordless model, remove the battery, check the contacts are clean and dry, and refit it firmly."
+    preconditions: ["Battery is cool and undamaged"]
+    stop_if: ["The battery is swollen, hot, or leaking"]
+
+power_tool:
+  - id: tool_clean_vents
+    text: "With the tool unplugged or battery removed, clear dust from the air vents with a dry brush or compressed air."
+    preconditions: ["Battery removed or tool unplugged"]
+    stop_if: ["You see damaged wiring through the vents"]
+  - id: tool_check_battery_contacts
+    text: "Remove the battery and check both the battery and tool contacts are clean, dry, and undamaged, then refit firmly."
+    preconditions: ["Battery is cool and undamaged"]
+    stop_if: ["The battery is swollen, hot, or leaking"]
+  - id: tool_check_consumables
+    text: "Check wear parts that are designed to be user-replaced (e.g. brushes/bits per the manual) and that accessories are fitted correctly."
+    preconditions: ["Battery removed or tool unplugged"]
+    stop_if: ["A guard or blade is damaged or missing"]
+
+small_kitchen_appliance:
+  - id: kitchen_descale
+    text: "For kettles and coffee machines, run a descale cycle with the manufacturer's recommended descaler and rinse thoroughly."
+    preconditions: ["Appliance is cool"]
+    stop_if: ["Water leaks from the body rather than the normal outlet"]
+  - id: kitchen_clean_contacts
+    text: "Clean the base and the appliance's power contacts with a dry cloth and make sure they are fully dry before use."
+    preconditions: ["Appliance is unplugged and cool"]
+    stop_if: ["There is water inside the base or around the contacts"]
+  - id: kitchen_check_seated
+    text: "Check the appliance is seated correctly on its base or stand and that any removable parts are locked in place."
+    preconditions: ["Appliance is unplugged and cool"]
+    stop_if: ["Parts are warped or will not seat"]
+  - id: kitchen_reset
+    text: "Look for a reset button or thermal cut-out reset for your model in the manual, and follow the stated reset procedure."
+    preconditions: ["Appliance is unplugged and cool"]
+    stop_if: ["The appliance trips the breaker when switched on"]
