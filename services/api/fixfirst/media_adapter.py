@@ -4,7 +4,7 @@ The ml layer owns feature extraction; this adapter only calls it and normalises
 the result. Documented contract the ml worker implements (see the shared note
 ``s8-media-adapter-contract.md``):
 
-    ml.vision.extract_photo(path: str) -> dict
+    ml.vision.extract_photo(paths: Sequence[str]) -> dict
         { "photo_flags": list[str], "ocr_text": str }
     ml.audio.extract_audio(path: str) -> dict
         { "audio_flags": list[str], "descriptor": str }
@@ -71,7 +71,9 @@ def extract_photo(path: str) -> MediaFindings:
     if vision is None or not hasattr(vision, "extract_photo"):
         return MediaFindings()
     try:
-        raw = vision.extract_photo(path)
+        # ml.vision.extract_photo takes a SEQUENCE of paths; a bare string would
+        # be iterated character-by-character and reported as unreadable.
+        raw = vision.extract_photo([path])
     except Exception as exc:  # noqa: BLE001 - never let extraction break intake
         logger.warning("vision.extract_photo failed, skipping: %s", exc)
         return MediaFindings()
