@@ -1,0 +1,607 @@
+{
+  "meta": {
+    "generated": "2026-12-20T23:56:27",
+    "data_version": "ORA v0.3 aggregate_202607 eee",
+    "n_cases": 102101,
+    "seed": 20261220,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "production_model": "m1_tfidf_lr",
+    "production_regime": "leakage-masked",
+    "calibration_method": {
+      "m1_tfidf_lr": "isotonic",
+      "m2_emb_lr": "sigmoid",
+      "m3_knn": "isotonic"
+    },
+    "n_boot": 500
+  },
+  "gate1_item4": {
+    "production_model": "m1_tfidf_lr",
+    "regime": "leakage-masked",
+    "primary_split": "random",
+    "pass": true,
+    "per_split": {
+      "random": {
+        "model_log_loss": 0.6955,
+        "baseline_log_loss": 1.0174,
+        "model_macro_f1": 0.6682,
+        "baseline_macro_f1": 0.2303,
+        "beats_log_loss": true,
+        "beats_macro_f1": true,
+        "pass": true
+      },
+      "temporal": {
+        "model_log_loss": 0.6623,
+        "baseline_log_loss": 1.0041,
+        "model_macro_f1": 0.6757,
+        "baseline_macro_f1": 0.2353,
+        "beats_log_loss": true,
+        "beats_macro_f1": true,
+        "pass": true
+      }
+    },
+    "leakage_delta": {
+      "random": {
+        "raw": {
+          "macro_f1": 0.6845,
+          "log_loss": 0.657,
+          "accuracy": 0.7303
+        },
+        "masked": {
+          "macro_f1": 0.6682,
+          "log_loss": 0.6955,
+          "accuracy": 0.7166
+        },
+        "delta_macro_f1_masked_minus_raw": -0.0163,
+        "delta_log_loss_masked_minus_raw": 0.0385
+      },
+      "temporal": {
+        "raw": {
+          "macro_f1": 0.6884,
+          "log_loss": 0.639,
+          "accuracy": 0.7402
+        },
+        "masked": {
+          "macro_f1": 0.6757,
+          "log_loss": 0.6623,
+          "accuracy": 0.7299
+        },
+        "delta_macro_f1_masked_minus_raw": -0.0127,
+        "delta_log_loss_masked_minus_raw": 0.0233
+      }
+    }
+  },
+  "metrics": {
+    "random": {
+      "raw": {
+        "m1_tfidf_lr": {
+          "n": 15316,
+          "accuracy": 0.7303,
+          "macro_f1": 0.6845,
+          "log_loss": 0.657,
+          "brier": 0.3728,
+          "ece": 0.0422,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.6845,
+              "lo": 0.6768,
+              "hi": 0.6931,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.657,
+              "lo": 0.6464,
+              "hi": 0.6676,
+              "n_boot": 500
+            }
+          }
+        },
+        "m2_emb_lr": {
+          "n": 15316,
+          "accuracy": 0.6623,
+          "macro_f1": 0.5985,
+          "log_loss": 0.7815,
+          "brier": 0.4534,
+          "ece": 0.029,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.5985,
+              "lo": 0.5893,
+              "hi": 0.6071,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.7815,
+              "lo": 0.7723,
+              "hi": 0.7921,
+              "n_boot": 500
+            }
+          }
+        },
+        "m3_knn": {
+          "n": 15316,
+          "accuracy": 0.6154,
+          "macro_f1": 0.5225,
+          "log_loss": 0.8591,
+          "brier": 0.5032,
+          "ece": 0.0108,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.5225,
+              "lo": 0.5143,
+              "hi": 0.5318,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.8591,
+              "lo": 0.8499,
+              "hi": 0.8686,
+              "n_boot": 500
+            }
+          }
+        },
+        "baseline": {
+          "n": 15316,
+          "accuracy": 0.5279,
+          "macro_f1": 0.2303,
+          "log_loss": 1.0174,
+          "brier": 0.6092,
+          "ece": 0.0,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.2303,
+              "lo": 0.2278,
+              "hi": 0.2325,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 1.0174,
+              "lo": 1.0112,
+              "hi": 1.0241,
+              "n_boot": 500
+            }
+          }
+        },
+        "_sizes": {
+          "train": 71469,
+          "val": 15316,
+          "test": 15316
+        }
+      },
+      "masked": {
+        "m1_tfidf_lr": {
+          "n": 15316,
+          "accuracy": 0.7166,
+          "macro_f1": 0.6682,
+          "log_loss": 0.6955,
+          "brier": 0.3877,
+          "ece": 0.04,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.6682,
+              "lo": 0.6606,
+              "hi": 0.6763,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.6955,
+              "lo": 0.6795,
+              "hi": 0.7113,
+              "n_boot": 500
+            }
+          }
+        },
+        "m2_emb_lr": {
+          "n": 15316,
+          "accuracy": 0.6513,
+          "macro_f1": 0.5857,
+          "log_loss": 0.7966,
+          "brier": 0.4633,
+          "ece": 0.0308,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.5857,
+              "lo": 0.5763,
+              "hi": 0.5941,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.7966,
+              "lo": 0.7869,
+              "hi": 0.8072,
+              "n_boot": 500
+            }
+          }
+        },
+        "m3_knn": {
+          "n": 15316,
+          "accuracy": 0.6102,
+          "macro_f1": 0.5196,
+          "log_loss": 0.8658,
+          "brier": 0.5072,
+          "ece": 0.0128,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.5196,
+              "lo": 0.5112,
+              "hi": 0.5278,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.8658,
+              "lo": 0.8554,
+              "hi": 0.8749,
+              "n_boot": 500
+            }
+          }
+        },
+        "baseline": {
+          "n": 15316,
+          "accuracy": 0.5279,
+          "macro_f1": 0.2303,
+          "log_loss": 1.0174,
+          "brier": 0.6092,
+          "ece": 0.0,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.2303,
+              "lo": 0.2278,
+              "hi": 0.2325,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 1.0174,
+              "lo": 1.0112,
+              "hi": 1.0241,
+              "n_boot": 500
+            }
+          }
+        },
+        "_sizes": {
+          "train": 71469,
+          "val": 15316,
+          "test": 15316
+        }
+      }
+    },
+    "temporal": {
+      "raw": {
+        "m1_tfidf_lr": {
+          "n": 28454,
+          "accuracy": 0.7402,
+          "macro_f1": 0.6884,
+          "log_loss": 0.639,
+          "brier": 0.3582,
+          "ece": 0.0393,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.6884,
+              "lo": 0.6827,
+              "hi": 0.6936,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.639,
+              "lo": 0.6298,
+              "hi": 0.6489,
+              "n_boot": 500
+            }
+          }
+        },
+        "m2_emb_lr": {
+          "n": 28454,
+          "accuracy": 0.6778,
+          "macro_f1": 0.6101,
+          "log_loss": 0.7541,
+          "brier": 0.4355,
+          "ece": 0.0271,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.6101,
+              "lo": 0.6031,
+              "hi": 0.617,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.7541,
+              "lo": 0.7465,
+              "hi": 0.7625,
+              "n_boot": 500
+            }
+          }
+        },
+        "m3_knn": {
+          "n": 28454,
+          "accuracy": 0.6283,
+          "macro_f1": 0.5304,
+          "log_loss": 0.842,
+          "brier": 0.4912,
+          "ece": 0.0084,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.5304,
+              "lo": 0.5238,
+              "hi": 0.5367,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.842,
+              "lo": 0.8343,
+              "hi": 0.8499,
+              "n_boot": 500
+            }
+          }
+        },
+        "baseline": {
+          "n": 28454,
+          "accuracy": 0.5457,
+          "macro_f1": 0.2353,
+          "log_loss": 1.0041,
+          "brier": 0.5996,
+          "ece": 0.0282,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.2353,
+              "lo": 0.2338,
+              "hi": 0.2369,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 1.0041,
+              "lo": 0.9998,
+              "hi": 1.0084,
+              "n_boot": 500
+            }
+          }
+        },
+        "_sizes": {
+          "train": 60650,
+          "val": 12997,
+          "test": 28454
+        }
+      },
+      "masked": {
+        "m1_tfidf_lr": {
+          "n": 28454,
+          "accuracy": 0.7299,
+          "macro_f1": 0.6757,
+          "log_loss": 0.6623,
+          "brier": 0.3725,
+          "ece": 0.0391,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.6757,
+              "lo": 0.6694,
+              "hi": 0.6813,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.6623,
+              "lo": 0.6527,
+              "hi": 0.6722,
+              "n_boot": 500
+            }
+          }
+        },
+        "m2_emb_lr": {
+          "n": 28454,
+          "accuracy": 0.6682,
+          "macro_f1": 0.5986,
+          "log_loss": 0.7663,
+          "brier": 0.4438,
+          "ece": 0.0307,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.5986,
+              "lo": 0.5918,
+              "hi": 0.6052,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.7663,
+              "lo": 0.7589,
+              "hi": 0.7739,
+              "n_boot": 500
+            }
+          }
+        },
+        "m3_knn": {
+          "n": 28454,
+          "accuracy": 0.6211,
+          "macro_f1": 0.5155,
+          "log_loss": 0.852,
+          "brier": 0.4974,
+          "ece": 0.0196,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.5155,
+              "lo": 0.509,
+              "hi": 0.5218,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 0.852,
+              "lo": 0.8451,
+              "hi": 0.8594,
+              "n_boot": 500
+            }
+          }
+        },
+        "baseline": {
+          "n": 28454,
+          "accuracy": 0.5457,
+          "macro_f1": 0.2353,
+          "log_loss": 1.0041,
+          "brier": 0.5996,
+          "ece": 0.0282,
+          "ci": {
+            "macro_f1": {
+              "metric": "macro_f1",
+              "point": 0.2353,
+              "lo": 0.2338,
+              "hi": 0.2369,
+              "n_boot": 500
+            },
+            "log_loss": {
+              "metric": "log_loss",
+              "point": 1.0041,
+              "lo": 0.9998,
+              "hi": 1.0084,
+              "n_boot": 500
+            }
+          }
+        },
+        "_sizes": {
+          "train": 60650,
+          "val": 12997,
+          "test": 28454
+        }
+      }
+    }
+  },
+  "abstention": {
+    "n_test": 15316,
+    "n_abstained": 1224,
+    "coverage": 0.9201,
+    "accuracy_overall": 0.7166,
+    "accuracy_on_answered": 0.7432,
+    "thresholds": {
+      "min_similar": 20,
+      "min_similarity": 0.3,
+      "min_top_prob": 0.45
+    }
+  },
+  "failure_analysis": {
+    "random": {
+      "confusion_matrix": {
+        "labels": [
+          "fixed",
+          "repairable",
+          "end_of_life"
+        ],
+        "rows_true_cols_pred": [
+          [
+            6998,
+            444,
+            643
+          ],
+          [
+            1314,
+            1947,
+            639
+          ],
+          [
+            951,
+            349,
+            2031
+          ]
+        ]
+      },
+      "per_class": {
+        "fixed": {
+          "precision": 0.7555,
+          "recall": 0.8656,
+          "f1": 0.8068,
+          "support": 8085
+        },
+        "repairable": {
+          "precision": 0.7106,
+          "recall": 0.4992,
+          "f1": 0.5864,
+          "support": 3900
+        },
+        "end_of_life": {
+          "precision": 0.613,
+          "recall": 0.6097,
+          "f1": 0.6114,
+          "support": 3331
+        }
+      },
+      "most_confused": {
+        "true": "repairable",
+        "pred": "fixed",
+        "count": 1314
+      }
+    },
+    "temporal": {
+      "confusion_matrix": {
+        "labels": [
+          "fixed",
+          "repairable",
+          "end_of_life"
+        ],
+        "rows_true_cols_pred": [
+          [
+            13634,
+            874,
+            1018
+          ],
+          [
+            2297,
+            3647,
+            1034
+          ],
+          [
+            1813,
+            650,
+            3487
+          ]
+        ]
+      },
+      "per_class": {
+        "fixed": {
+          "precision": 0.7684,
+          "recall": 0.8781,
+          "f1": 0.8196,
+          "support": 15526
+        },
+        "repairable": {
+          "precision": 0.7053,
+          "recall": 0.5226,
+          "f1": 0.6004,
+          "support": 6978
+        },
+        "end_of_life": {
+          "precision": 0.6295,
+          "recall": 0.5861,
+          "f1": 0.607,
+          "support": 5950
+        }
+      },
+      "most_confused": {
+        "true": "repairable",
+        "pred": "fixed",
+        "count": 2297
+      }
+    }
+  }
+}
