@@ -31,6 +31,13 @@ Every model, dataset, map source and 3D/font/audio asset used by FixFirst must h
 | PyYAML | 6.0.2 | https://pyyaml.org | MIT | loads the deterministic safety rules/actions (S4) | **adopted** |
 | httpx | 0.28.1 | https://www.python-httpx.org | BSD-3-Clause | OpenAI-compatible LLM client (explanation only) | **adopted** |
 | python-multipart | 0.0.20 | https://github.com/Kludex/python-multipart | Apache-2.0 | multipart form / file-upload parsing (intake) | **adopted** |
+| Pillow | 13.0.0 | https://python-pillow.github.io | MIT-CMU (HPND) | EXIF-safe image load + metadata/GPS strip (ml/vision photo evidence) | **adopted** |
+| librosa | 0.11.0 | https://librosa.org | ISC | CPU spectral features → audio descriptor flags (ml/audio) | **adopted** |
+| numba + llvmlite | pulled by librosa 0.11.0 | https://numba.pydata.org | BSD-2-Clause | JIT compilation underlying librosa's feature extraction | **adopted** |
+| SoundFile (PySoundFile) | 0.13.1 | https://github.com/bastibe/python-soundfile | BSD-3-Clause | wav/flac audio decode backend for librosa | **adopted** |
+| libsndfile | bundled by SoundFile wheel | https://libsndfile.github.io/libsndfile/ | LGPL-2.1-or-later | native audio I/O used by SoundFile (dynamically linked) | **adopted** |
+| imageio-ffmpeg | 0.6.0 | https://github.com/imageio/imageio-ffmpeg | BSD-2-Clause | bundles an ffmpeg binary for mp3/m4a decode (no system ffmpeg on this machine) | **adopted** |
+| ffmpeg (binary, via imageio-ffmpeg) | LGPL build shipped in imageio-ffmpeg 0.6.0 | https://ffmpeg.org | LGPL-2.1-or-later | decodes compressed audio clips to PCM for librosa | **adopted** |
 
 Notes:
 - Derived artefacts (cleaned ORA subset, embeddings, trained model) are adaptations of CC BY-SA 4.0 data → publish only with attribution under the same licence; raw data stays out of git.

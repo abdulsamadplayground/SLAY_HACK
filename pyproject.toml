@@ -19,6 +19,11 @@ dependencies = [
     "scikit-learn==1.7.2",
     "scipy==1.16.2",
     "sentence-transformers==5.1.2",
+    # --- Evidence extraction (photo / audio, brief Must) ---
+    "pillow==13.0.0",         # EXIF-safe image load + GPS strip (ml/vision)
+    "librosa==0.11.0",        # CPU spectral features -> audio descriptor flags
+    "soundfile==0.13.1",      # wav/flac decode backend for librosa
+    "imageio-ffmpeg==0.6.0",  # bundled ffmpeg for mp3/m4a decode (no system install)
     # --- API / diagnosis service (S0, S4, S5) ---
     "fastapi==0.115.6",
     "uvicorn[standard]==0.34.0",

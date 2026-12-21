@@ -30,6 +30,21 @@ def _load():
     return _MODEL, _MANIFEST
 
 
+def _round_probs(outcomes, values) -> dict[str, float]:
+    """Round per-class probabilities to 4 dp while keeping the sum at exactly 1.
+
+    Rounding each class independently can make the total drift to 1.0001; the
+    residual is folded into the largest class so consumers (and the API report
+    invariant) always see probabilities that sum to 1.
+    """
+    rounded = {o: round(float(v), 4) for o, v in zip(outcomes, values)}
+    residual = round(1.0 - sum(rounded.values()), 4)
+    if residual:
+        top = max(rounded, key=rounded.get)
+        rounded[top] = round(rounded[top] + residual, 4)
+    return rounded
+
+
 def _abstain(top_prob: float, n_similar: int, top_sim: float, thr: dict) -> tuple[bool, list[str]]:
     reasons = []
     if n_similar < thr["min_similar"]:
@@ -53,8 +68,7 @@ def predict_outcome(query: str, category: str | None = None, k: int = C.RETRIEVE
     top_sim = stats["top_similarity"] or 0.0
 
     X = [query] if manifest["feature"] == "text" else qvec.reshape(1, -1)
-    probs = model.predict_proba(X)[0]
-    probs = {o: round(float(p), 4) for o, p in zip(C.OUTCOMES, probs)}
+    probs = _round_probs(C.OUTCOMES, model.predict_proba(X)[0])
     predicted = max(probs, key=probs.get)
     top_prob = probs[predicted]
 
