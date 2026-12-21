@@ -7,7 +7,7 @@ export default function Card({
   children,
   ...rest
 }: {
-  as?: "div" | "section" | "article" | "li";
+  as?: "div" | "section" | "article" | "li" | "ul" | "ol";
   className?: string;
   children: ReactNode;
 } & Record<string, unknown>) {

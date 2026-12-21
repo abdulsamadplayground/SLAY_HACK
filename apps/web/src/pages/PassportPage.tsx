@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { getPassportReport } from "../lib/passportStore.ts";
 import DiagnosisReport from "../components/report/DiagnosisReport.tsx";
+import Button from "../components/ui/Button.tsx";
 
 /**
  * Diagnosis passport (brief Must): a clean, printable/shareable view of a
@@ -13,12 +14,12 @@ export default function PassportPage() {
 
   if (!report) {
     return (
-      <div className="space-y-3">
+      <div className="mx-auto max-w-app space-y-3 px-4 py-8">
         <h1 className="text-xl font-bold">Diagnosis passport</h1>
         <p className="text-muted">
           No report to show yet. Run a diagnosis, then choose “Save / print”.
         </p>
-        <Link to="/" className="text-sm">
+        <Link to="/diagnose" className="text-sm">
           ← Start a diagnosis
         </Link>
       </div>
@@ -26,18 +27,12 @@ export default function PassportPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4 px-4 py-6 print:max-w-none print:px-0 print:py-0">
       <div className="flex items-center justify-between print:hidden">
-        <Link to="/" className="text-sm">
+        <Link to="/diagnose" className="text-sm">
           ← Back
         </Link>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="tap-target rounded-lg bg-verdict-safe px-3 py-2 text-sm font-semibold text-white"
-        >
-          Print / Save as PDF
-        </button>
+        <Button onClick={() => window.print()}>Print / Save as PDF</Button>
       </div>
 
       {/* Print header — only visible on paper. */}
@@ -51,7 +46,11 @@ export default function PassportPage() {
         <hr className="my-2" />
       </div>
 
-      <DiagnosisReport report={report} showPassportLink={false} />
+      <DiagnosisReport
+        report={report}
+        showPassportLink={false}
+        twoColumn={false}
+      />
     </div>
   );
 }

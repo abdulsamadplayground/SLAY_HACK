@@ -23,7 +23,7 @@ export default function ReportPage() {
   const entry = getFixture(selected);
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-content space-y-5 px-4 py-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Diagnosis report</h1>
         <Link to="/" className="text-sm">
@@ -31,7 +31,7 @@ export default function ReportPage() {
         </Link>
       </div>
 
-      <fieldset className="rounded-lg border border-gray-200 p-2">
+      <fieldset className="rounded-xl border border-line bg-white p-3 shadow-card">
         <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-muted">
           Preview a sample case
         </legend>
@@ -45,10 +45,10 @@ export default function ReportPage() {
                 role="radio"
                 aria-checked={active}
                 onClick={() => setSelected(f.id)}
-                className={`tap-target rounded-full border px-3 py-1.5 text-sm ${
+                className={`tap-target rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? "border-verdict-safe bg-verdict-safe text-white"
-                    : "border-gray-300 text-ink hover:bg-gray-50"
+                    ? "border-brand-700 bg-brand-700 text-white"
+                    : "border-line text-ink hover:border-brand-300 hover:bg-brand-50"
                 }`}
               >
                 {f.label}
