@@ -6,6 +6,7 @@ import type {
   SimilarCase,
   HelpLink,
   SafetyBlock,
+  EvidenceBlock,
 } from "../types/report.ts";
 import { OUTCOME_ORDER } from "../types/report.ts";
 import type { ApiDiagnosisReport, ApiSimilarCase } from "../types/apiReport.ts";
@@ -122,10 +123,29 @@ function toSimilarCases(api: ApiDiagnosisReport): SimilarCase[] {
 }
 
 function toHelp(api: ApiDiagnosisReport): HelpLink[] {
-  return (api.help ?? []).map((text) => {
-    const match = text.match(/https?:\/\/[^\s)]+/);
-    return match ? { name: text, url: match[0] } : { name: text };
-  });
+  return (api.help ?? []).map((h) => ({
+    name: h.note ? `${h.name} — ${h.note}` : h.name,
+    url: h.url || undefined,
+  }));
+}
+
+function toEvidence(api: ApiDiagnosisReport): EvidenceBlock | undefined {
+  const ev = api.evidence;
+  if (!ev) return undefined;
+  const photos = (ev.photos ?? []).map((p) => ({
+    label: p.label || "photo",
+    note: p.note ?? "",
+    unverified: true as const,
+  }));
+  const audio = ev.audio
+    ? {
+        descriptor: ev.audio.descriptor ?? "",
+        note: ev.audio.note || undefined,
+        unverified: true as const,
+      }
+    : undefined;
+  if (photos.length === 0 && !audio) return undefined;
+  return { text: ev.text, photos, audio };
 }
 
 /** Map a backend DiagnosisReport into the UI's report shape. */
@@ -155,6 +175,7 @@ export function adaptReport(api: ApiDiagnosisReport): DiagnosisReport {
     next_steps: api.verdict === "DO_NOT_DIY" ? [] : (api.safe_steps ?? []),
     help: toHelp(api),
     limitations: api.limitations ?? [],
+    evidence: toEvidence(api),
     meta: {
       request_id: api.request_id,
       dataset_version: api.provenance?.data_stamp ?? undefined,

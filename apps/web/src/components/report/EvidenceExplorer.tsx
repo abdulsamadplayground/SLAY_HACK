@@ -4,7 +4,6 @@ import Section from "./Section.tsx";
 import OutcomeBars from "./OutcomeBars.tsx";
 import BarrierBreakdown from "./BarrierBreakdown.tsx";
 import SimilarCaseCard from "./SimilarCaseCard.tsx";
-import WhatWeNoticed from "./WhatWeNoticed.tsx";
 
 const ALL = "__all__";
 
@@ -22,7 +21,7 @@ export default function EvidenceExplorer({
   report: DiagnosisReport;
   highlightedCaseId?: string | null;
 }) {
-  const { stats, similar_cases, evidence } = report;
+  const { stats, similar_cases } = report;
   const [country, setCountry] = useState<string>(ALL);
   const [year, setYear] = useState<string>(ALL);
   const refs = useRef<Record<string, HTMLLIElement | null>>({});
@@ -80,8 +79,6 @@ export default function EvidenceExplorer({
       <div className="space-y-5 rounded-lg border border-gray-200 p-3">
         {stats.n > 0 && <OutcomeBars stats={stats} />}
         <BarrierBreakdown stats={stats} />
-
-        <WhatWeNoticed evidence={evidence} />
 
         {!hasCases && (
           <p className="rounded border border-dashed border-gray-300 p-3 text-sm text-muted">

@@ -53,6 +53,31 @@ export interface ApiProvenance {
   data_stamp?: string | null;
 }
 
+export interface ApiHelpResource {
+  name: string;
+  url: string;
+  kind?: "community" | "guide" | "manufacturer";
+  note?: string;
+}
+
+export interface ApiPhotoEvidence {
+  label?: string;
+  note?: string;
+  unverified: true;
+}
+
+export interface ApiAudioEvidence {
+  descriptor?: string;
+  note?: string;
+  unverified: true;
+}
+
+export interface ApiEvidence {
+  text?: string;
+  photos?: ApiPhotoEvidence[];
+  audio?: ApiAudioEvidence | null;
+}
+
 export interface ApiDiagnosisReport {
   request_id: string;
   category: string;
@@ -66,8 +91,9 @@ export interface ApiDiagnosisReport {
   candidate_causes?: ApiCause[];
   safe_steps?: ApiSafeStep[];
   escalation?: string[];
-  help?: string[];
+  help?: ApiHelpResource[];
   limitations?: string[];
+  evidence?: ApiEvidence | null;
   safety_rule_ids?: string[];
   provenance?: ApiProvenance;
   disclaimer?: string;

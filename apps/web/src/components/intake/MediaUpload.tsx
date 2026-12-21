@@ -8,10 +8,11 @@ export interface MediaState {
 
 /**
  * Optional photo + audio capture for intake. Validates type/size/count
- * client-side (ready for S8 server extraction). Files are kept locally for the
- * user's reference and are NOT sent to the backend yet — the component says so
- * plainly (no dark pattern). Audio supports record (MediaRecorder) or upload,
- * capped at 30s, with a visible recording state (ui-guidelines §2).
+ * client-side to match the upload contract (JPEG/PNG images, audio/*). When the
+ * user submits, these files are sent as multipart to POST /api/cases, where they
+ * are EXIF-stripped, extracted and returned as unverified findings. Audio
+ * supports record (MediaRecorder) or upload, capped at 30s, with a visible
+ * recording state (ui-guidelines §2).
  */
 export default function MediaUpload({
   value,
@@ -75,9 +76,11 @@ export default function MediaUpload({
       )}
 
       <p className="rounded bg-gray-50 p-2 text-xs text-muted">
-        Photos and audio stay on your device for your reference. Automated photo
-        and sound analysis is coming soon and is <strong>not</strong> part of
-        this diagnosis yet — your description below is what we analyse.
+        Photos and audio are analysed for safety-relevant clues and the findings
+        are shown with your report. Findings are automated and labelled{" "}
+        <strong>unverified</strong>. Images have their location and camera
+        metadata stripped before analysis, and uploads are deleted after
+        processing.
       </p>
     </div>
   );

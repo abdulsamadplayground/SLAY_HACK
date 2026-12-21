@@ -6,6 +6,7 @@ import VerdictBanner from "./VerdictBanner.tsx";
 import OutcomeOdds from "./OutcomeOdds.tsx";
 import CausesList from "./CausesList.tsx";
 import EvidenceExplorer from "./EvidenceExplorer.tsx";
+import WhatWeNoticed from "./WhatWeNoticed.tsx";
 import NextSteps from "./NextSteps.tsx";
 import HelpSection from "./HelpSection.tsx";
 import Limitations from "./Limitations.tsx";
@@ -78,6 +79,8 @@ export default function DiagnosisReport({
           )}
         </section>
       )}
+
+      {report.evidence && <WhatWeNoticed evidence={report.evidence} />}
 
       <OutcomeOdds outcome={report.outcome} stats={report.stats} />
 

@@ -3,6 +3,7 @@
 // absent — the app must stay usable in template/offline mode.
 
 import type { ApiDiagnosisReport, IntakeRequest } from "../types/apiReport.ts";
+import type { IntakeSubmission } from "./intakeLimits.ts";
 
 export interface HealthStatus {
   ok: boolean;
@@ -32,10 +33,39 @@ export class ApiError extends Error {
   }
 }
 
+/** Map an API error status to a friendly, user-facing message. */
+export function friendlyError(status: number): string {
+  switch (status) {
+    case 0:
+      return "We couldn't reach the diagnosis service. Check it's running, or view a sample report below.";
+    case 400:
+      return "Please check your entry — a category is required, and you can attach at most 3 photos and 1 audio clip.";
+    case 413:
+      return "Those files are too large. Keep each photo under 8 MB, audio under 10 MB, and the total under 28 MB.";
+    case 415:
+      return "Only JPEG or PNG photos and standard audio clips are accepted.";
+    case 422:
+      return "We couldn't process that input. Please adjust your description and try again.";
+    default:
+      return `The diagnosis service returned an error (${status}). Please try again.`;
+  }
+}
+
+async function readReport(res: Response): Promise<ApiDiagnosisReport> {
+  if (!res.ok) {
+    throw new ApiError(friendlyError(res.status), res.status);
+  }
+  return (await res.json()) as ApiDiagnosisReport;
+}
+
+function networkError(e: unknown): never {
+  if ((e as Error)?.name === "AbortError") throw e;
+  throw new ApiError(friendlyError(0), 0);
+}
+
 /**
- * Submit an intake and get a diagnosis report (POST /api/cases, JSON).
- * The backend accepts text + already-extracted photo/audio flags + OCR text;
- * raw media upload/extraction is S8 and is not sent here.
+ * Submit a text-only intake as JSON (POST /api/cases).
+ * Used when the user attached no photos/audio.
  */
 export async function postCase(
   intake: IntakeRequest,
@@ -50,18 +80,44 @@ export async function postCase(
       signal,
     });
   } catch (e) {
-    if ((e as Error)?.name === "AbortError") throw e;
-    throw new ApiError("Could not reach the diagnosis service.", 0);
+    networkError(e);
   }
-  if (!res.ok) {
-    let detail = `The diagnosis service returned ${res.status}.`;
-    try {
-      const body = (await res.json()) as { detail?: unknown };
-      if (typeof body?.detail === "string") detail = body.detail;
-    } catch {
-      /* non-JSON error body; keep the generic message */
-    }
-    throw new ApiError(detail, res.status);
+  return readReport(res);
+}
+
+/**
+ * Build the multipart body for an intake with media. The server routes files by
+ * content-type (image/* vs audio/*), so the field names are only for clarity.
+ */
+export function buildCaseFormData(submission: IntakeSubmission): FormData {
+  const fd = new FormData();
+  fd.append("category", submission.category);
+  fd.append("text", submission.text);
+  submission.photos.forEach((p, i) => fd.append("photo", p, p.name || `photo-${i}`));
+  if (submission.audio) {
+    fd.append("audio", submission.audio, submission.audio.name || "audio");
   }
-  return (await res.json()) as ApiDiagnosisReport;
+  return fd;
+}
+
+/**
+ * Submit an intake WITH media as multipart/form-data (POST /api/cases). The
+ * backend EXIF-strips images, runs the extractors, and returns findings in
+ * report.evidence. Content-Type/boundary is set by the browser — do not set it.
+ */
+export async function postCaseMultipart(
+  submission: IntakeSubmission,
+  signal?: AbortSignal,
+): Promise<ApiDiagnosisReport> {
+  let res: Response;
+  try {
+    res = await fetch("/api/cases", {
+      method: "POST",
+      body: buildCaseFormData(submission),
+      signal,
+    });
+  } catch (e) {
+    networkError(e);
+  }
+  return readReport(res);
 }

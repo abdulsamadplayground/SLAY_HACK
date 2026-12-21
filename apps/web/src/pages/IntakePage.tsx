@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { postCase, ApiError } from "../lib/api.ts";
+import { postCase, postCaseMultipart, ApiError } from "../lib/api.ts";
 import { adaptReport } from "../lib/adaptReport.ts";
-import type { IntakeRequest } from "../types/apiReport.ts";
+import { hasMedia, type IntakeSubmission } from "../lib/intakeLimits.ts";
 import type { DiagnosisReport as Report } from "../types/report.ts";
 import IntakeForm from "../components/intake/IntakeForm.tsx";
 import DiagnosisReport from "../components/report/DiagnosisReport.tsx";
@@ -23,17 +23,19 @@ type Phase =
 export default function IntakePage() {
   const [phase, setPhase] = useState<Phase>({ k: "form" });
 
-  async function submit(intake: IntakeRequest) {
+  async function submit(submission: IntakeSubmission) {
     setPhase({ k: "loading" });
     try {
-      const api = await postCase(intake);
+      // Multipart when the user attached media (server extracts findings);
+      // plain JSON for a text-only description. Both are supported by the API.
+      const api = hasMedia(submission)
+        ? await postCaseMultipart(submission)
+        : await postCase({ category: submission.category, text: submission.text });
       setPhase({ k: "report", report: adaptReport(api) });
     } catch (e) {
       const message =
         e instanceof ApiError
-          ? e.status === 0
-            ? "We couldn't reach the diagnosis service. Check it's running, or view a sample report below."
-            : e.message
+          ? e.message
           : "Something went wrong preparing your diagnosis.";
       setPhase({ k: "error", message });
     }

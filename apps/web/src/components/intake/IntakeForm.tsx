@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { CATEGORIES, TEXT_MAX, type CategoryId } from "../../lib/intakeLimits.ts";
-import type { IntakeRequest } from "../../types/apiReport.ts";
+import {
+  CATEGORIES,
+  TEXT_MAX,
+  type CategoryId,
+  type IntakeSubmission,
+} from "../../lib/intakeLimits.ts";
 import MediaUpload, { type MediaState } from "./MediaUpload.tsx";
 
 const PLACEHOLDER =
@@ -15,7 +19,7 @@ export default function IntakeForm({
   onSubmit,
   submitting,
 }: {
-  onSubmit: (intake: IntakeRequest) => void;
+  onSubmit: (submission: IntakeSubmission) => void;
   submitting: boolean;
 }) {
   const [category, setCategory] = useState<CategoryId | "">("");
@@ -32,13 +36,12 @@ export default function IntakeForm({
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
-    if (!canSubmit) return;
+    if (!canSubmit || !category) return;
     onSubmit({
       category,
       text: text.trim(),
-      photo_flags: [],
-      audio_flags: [],
-      ocr_text: "",
+      photos: media.photos,
+      audio: media.audio,
     });
   }
 

@@ -1,8 +1,8 @@
-// Client-side intake limits. Photo/audio capture is validated here so the UI is
-// ready for server-side extraction (S8). Today the backend (POST /api/cases)
-// accepts text + already-extracted flags only; raw media is NOT uploaded yet, so
-// these limits guard the local capture UX and will match the media endpoint's
-// limits when S8 lands.
+// Client-side intake limits, matched to the backend upload contract
+// (services/api/fixfirst/uploads.py). When the user attaches media the intake
+// is submitted as multipart/form-data to POST /api/cases, which validates,
+// EXIF-strips and extracts findings. These limits catch oversize/too-many files
+// before upload; the server enforces them again (and sniffs magic bytes).
 
 export const CATEGORIES = [
   { id: "vacuum_cleaner", label: "Vacuum cleaner", icon: "🧹" },
@@ -16,17 +16,34 @@ export const TEXT_MAX = 4000; // matches IntakeRequest.text max_length
 
 export const PHOTO = {
   maxCount: 3,
-  maxBytes: 8 * 1024 * 1024, // 8 MB each
-  accept: ["image/jpeg", "image/png", "image/webp", "image/heic"],
-  acceptAttr: "image/jpeg,image/png,image/webp,image/heic",
+  maxBytes: 8 * 1024 * 1024, // 8 MiB each (MAX_IMAGE_BYTES)
+  // Server accepts JPEG/PNG only (magic-byte sniffed); match it exactly.
+  accept: ["image/jpeg", "image/png"],
+  acceptAttr: "image/jpeg,image/png",
 };
 
 export const AUDIO = {
   maxSeconds: 30,
-  maxBytes: 10 * 1024 * 1024, // 10 MB
+  maxBytes: 10 * 1024 * 1024, // 10 MiB (MAX_AUDIO_BYTES)
   accept: ["audio/webm", "audio/mpeg", "audio/mp4", "audio/wav", "audio/ogg"],
   acceptAttr: "audio/*",
 };
+
+// Whole-payload cap for a multipart submission (MAX_TOTAL_BYTES).
+export const MAX_TOTAL_BYTES = 28 * 1024 * 1024;
+
+/** What the intake form hands to the page on submit. */
+export interface IntakeSubmission {
+  category: CategoryId;
+  text: string;
+  photos: File[];
+  audio: File | null;
+}
+
+/** True when the submission carries media and must go as multipart. */
+export function hasMedia(s: IntakeSubmission): boolean {
+  return s.photos.length > 0 || s.audio != null;
+}
 
 export function isValidCategory(id: string): id is CategoryId {
   return CATEGORIES.some((c) => c.id === id);

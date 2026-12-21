@@ -28,10 +28,15 @@ const base: ApiDiagnosisReport = {
   safe_steps: [{ action_id: "a1", text: "Unplug first" }],
   escalation: [],
   help: [
-    "Find a local Repair Café (repaircafe.org) https://repaircafe.org",
-    "Check the manufacturer support page.",
+    { name: "Repair Café", url: "https://repaircafe.org", kind: "community", note: "free help" },
+    { name: "Manufacturer support", url: "https://example.com", kind: "manufacturer" },
   ],
   limitations: ["Estimates, not guarantees."],
+  evidence: {
+    text: "1 photo, 1 audio clip",
+    photos: [{ label: "photo", note: "no safety-relevant features detected", unverified: true }],
+    audio: { descriptor: "steady hum", note: "8s", unverified: true },
+  },
   safety_rule_ids: ["VAC_NO_HARDSTOP"],
   provenance: { data_stamp: "ORA v0.3" },
   disclaimer: "Guidance, not a certified inspection.",
@@ -63,10 +68,25 @@ describe("adaptReport", () => {
     expect(ui.causes[0].title).toBe("Blocked hose");
     expect(ui.causes[0].supporting_case_ids).toEqual(["C1"]);
     expect(ui.help?.[0].url).toBe("https://repaircafe.org");
-    expect(ui.help?.[1].url).toBeUndefined();
+    expect(ui.help?.[0].name).toBe("Repair Café — free help");
+    expect(ui.help?.[1].name).toBe("Manufacturer support");
     expect(ui.headline).toBe("Likely a blockage");
     expect(ui.disclaimer).toContain("Guidance");
     expect(ui.is_fixture).toBe(false);
+  });
+
+  it("passes the evidence block through", () => {
+    const ui = adaptReport(base);
+    expect(ui.evidence?.photos?.[0].note).toBe(
+      "no safety-relevant features detected",
+    );
+    expect(ui.evidence?.photos?.[0].unverified).toBe(true);
+    expect(ui.evidence?.audio?.descriptor).toBe("steady hum");
+  });
+
+  it("omits evidence when there are no photo/audio findings", () => {
+    const ui = adaptReport({ ...base, evidence: { text: "", photos: [], audio: null } });
+    expect(ui.evidence).toBeUndefined();
   });
 
   it("DO_NOT_DIY drops steps and surfaces escalation as emergency text", () => {
