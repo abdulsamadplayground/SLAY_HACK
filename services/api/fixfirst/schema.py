@@ -88,6 +88,34 @@ class Provenance(BaseModel):
     data_stamp: str | None = None
 
 
+class HelpResource(BaseModel):
+    """A real-world help link (community repair, guide, or manufacturer)."""
+
+    name: str
+    url: str
+    kind: Literal["community", "guide", "manufacturer"] = "community"
+    note: str = ""
+
+
+# --- evidence (what the user supplied; findings are unverified) ---------------
+class PhotoEvidence(BaseModel):
+    label: str = "photo"
+    note: str = ""
+    unverified: Literal[True] = True
+
+
+class AudioEvidence(BaseModel):
+    descriptor: str = ""
+    note: str = ""
+    unverified: Literal[True] = True
+
+
+class Evidence(BaseModel):
+    text: str = ""
+    photos: list[PhotoEvidence] = Field(default_factory=list)
+    audio: AudioEvidence | None = None
+
+
 class DiagnosisReport(BaseModel):
     """The full report returned to the client and persisted."""
 
@@ -108,8 +136,9 @@ class DiagnosisReport(BaseModel):
     safe_steps: list[SafeStep] = Field(default_factory=list)
     escalation: list[str] = Field(default_factory=list)
 
-    help: list[str] = Field(default_factory=list)
+    help: list[HelpResource] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
+    evidence: Evidence | None = None
 
     safety_rule_ids: list[str] = Field(default_factory=list)
     provenance: Provenance = Field(default_factory=Provenance)

@@ -16,30 +16,41 @@ from __future__ import annotations
 import logging
 import uuid
 
-from fixfirst import ml_adapter
+from fixfirst import help_data, ml_adapter
 from fixfirst.evidence import build_evidence, build_query
 from fixfirst.explain import template
 from fixfirst.explain.provider import LLMProvider
 from fixfirst.explain.validators import parse_and_validate
+from fixfirst.media_adapter import MediaFindings
 from fixfirst.safety import SafetyDecision, load_safety_knowledge, post_gate, pre_gate
 from fixfirst.safety.registry import SafetyKnowledge
 from fixfirst.safety.verdict import Verdict
 from fixfirst.schema import (
+    AudioEvidence,
     Cause,
     DiagnosisReport,
+    Evidence,
     IntakeRequest,
+    PhotoEvidence,
     Provenance,
 )
 
 logger = logging.getLogger("fixfirst.pipeline")
 
-_HELP = [
-    (
-        "Find a local Repair Café or community repair event (e.g. repaircafe.org "
-        "or the Restart Project) to get hands-on help for free."
-    ),
-    "Check the manufacturer's support page for your model's manual and spare parts.",
-]
+
+def _build_evidence_block(intake: IntakeRequest, media: MediaFindings | None) -> Evidence:
+    """Summarise what the user supplied for the report. Findings are unverified."""
+    photos: list[PhotoEvidence] = []
+    audio: AudioEvidence | None = None
+    if media is not None:
+        for i, note in enumerate(media.photo_notes):
+            photos.append(PhotoEvidence(label=f"photo {i + 1}", note=note))
+        if media.audio_descriptor or media.audio_flags:
+            audio = AudioEvidence(
+                descriptor=media.audio_descriptor,
+                note=", ".join(media.audio_flags),
+            )
+    return Evidence(text=intake.text or "", photos=photos, audio=audio)
 
 
 def _report_text(headline: str, summary: str, causes, steps, escalation) -> str:
@@ -72,6 +83,7 @@ def run_diagnosis(
     provider: LLMProvider | None = None,
     request_id: str | None = None,
     mode_hint: str = "",
+    media: MediaFindings | None = None,
 ) -> DiagnosisReport:
     knowledge = knowledge or load_safety_knowledge()
     provider = provider or LLMProvider()
@@ -139,8 +151,9 @@ def run_diagnosis(
         candidate_causes=causes,
         safe_steps=steps,
         escalation=escalation,
-        help=list(_HELP),
+        help=help_data.get_help(intake.category),
         limitations=template.limitations(mode, estimate, retrieval),
+        evidence=_build_evidence_block(intake, media),
         safety_rule_ids=final.fired_rules,
         provenance=Provenance(
             model_version=prediction.model_version,

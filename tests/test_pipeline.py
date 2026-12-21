@@ -11,7 +11,8 @@ import json
 import pytest
 from fixfirst import ml_adapter
 from fixfirst.demo_mode import DEMO_CASES
-from fixfirst.explain.provider import LLMProvider
+from fixfirst.explain.provider import LLMConfig, LLMProvider
+from fixfirst.media_adapter import MediaFindings
 from fixfirst.ml_adapter import OutcomePrediction, RetrievalResult, RetrievedCase
 from fixfirst.pipeline import run_diagnosis
 from fixfirst.schema import DiagnosisReport, IntakeRequest
@@ -182,3 +183,57 @@ def test_outcome_estimate_from_similar_cases_when_model_abstains(monkeypatch) ->
     assert report.outcome.calibrated is False
     assert report.outcome.probabilities["fixed"] == pytest.approx(0.7)
     assert report.outcome.sample_size == 10
+
+
+# --- uploaded media reaches the safety gate + report -------------------------
+def test_uploaded_photo_flag_forces_hard_stop_in_pipeline() -> None:
+    # A photo flag supplied on the intake (as the upload route does) must drive
+    # the deterministic gate to DO_NOT_DIY, with no steps and escalation text.
+    report = run_diagnosis(
+        IntakeRequest(
+            category="power_tool", text="works otherwise", photo_flags=["exposed_wiring"]
+        )
+    )
+    assert report.verdict == "DO_NOT_DIY"
+    assert report.safe_steps == []
+    assert report.escalation
+
+
+def test_media_findings_populate_evidence_block() -> None:
+    media = MediaFindings(
+        photo_flags=["grinding"],
+        audio_flags=["grinding"],
+        ocr_text="model XZ-200",
+        audio_descriptor="rhythmic grinding noise",
+        photo_notes=["grinding"],
+    )
+    report = run_diagnosis(
+        IntakeRequest(category="vacuum_cleaner", text="odd noise", audio_flags=["grinding"]),
+        media=media,
+    )
+    assert report.evidence is not None
+    assert report.evidence.text == "odd noise"
+    assert report.evidence.photos and report.evidence.photos[0].unverified is True
+    assert report.evidence.audio is not None
+    assert report.evidence.audio.descriptor == "rhythmic grinding noise"
+
+
+# --- LLM infra is ready-for-key (activates on env, template without) ---------
+def test_provider_disabled_without_key(monkeypatch) -> None:
+    for name in ("LLM_API_KEY", "FIXFIRST_LLM_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    assert LLMProvider().enabled is False
+    # With no provider enabled, the pipeline stays in template mode.
+    report = run_diagnosis(IntakeRequest(category="vacuum_cleaner", text="it lost suction"))
+    assert report.mode == "template"
+
+
+def test_provider_activates_on_env_key(monkeypatch) -> None:
+    monkeypatch.setenv("LLM_API_KEY", "sk-not-a-real-key")
+    monkeypatch.setenv("LLM_API_BASE_URL", "https://example.test/v1")
+    monkeypatch.setenv("LLM_MODEL", "some-model")
+    cfg = LLMConfig.from_env()
+    assert cfg.api_key == "sk-not-a-real-key"
+    assert cfg.base_url == "https://example.test/v1"
+    assert cfg.model == "some-model"
+    assert LLMProvider().enabled is True
