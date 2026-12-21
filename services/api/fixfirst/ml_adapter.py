@@ -65,14 +65,22 @@ def _get(obj: Any, key: str, default: Any = None) -> Any:
     return getattr(obj, key, default)
 
 
-def _import_ml() -> Any | None:
-    try:
-        import ml
+def _load_ml_callables() -> tuple[Any | None, Any | None]:
+    """Import the ml serving callables lazily.
 
-        return ml
+    The real public surface is ``ml.retrieval.retrieve(query, k, category)`` and
+    ``ml.predict.predict_outcome(query, category)`` (not top-level ``ml.*``).
+    Returns ``(retrieve, predict_outcome)`` or ``(None, None)`` when the ml
+    package or its model/index artefacts are unavailable (template-mode fallback).
+    """
+    try:
+        from ml.predict import predict_outcome as _predict
+        from ml.retrieval import retrieve as _retrieve
+
+        return _retrieve, _predict
     except Exception as exc:  # noqa: BLE001 - optional; fall back cleanly
-        logger.info("ml package unavailable, using fallback: %s", exc)
-        return None
+        logger.info("ml serving interface unavailable, using fallback: %s", exc)
+        return None, None
 
 
 def _normalise_case(raw: Any) -> RetrievedCase | None:
@@ -93,7 +101,8 @@ def _normalise_case(raw: Any) -> RetrievedCase | None:
         similarity = 0.0
     return RetrievedCase(
         case_id=str(cid),
-        snippet=str(_get(raw, "snippet", "") or ""),
+        # ml.retrieval returns the case text under "problem"; tolerate "snippet" too.
+        snippet=str(_get(raw, "snippet", None) or _get(raw, "problem", "") or ""),
         category=str(_get(raw, "category", "") or ""),
         country=str(_get(raw, "country", "") or ""),
         year=year,
@@ -112,31 +121,37 @@ def _counts_from_cases(cases: list[RetrievedCase]) -> dict[str, int]:
 
 
 def retrieve(query: str, category: str, k: int = 20) -> RetrievalResult:
-    """Return top-k similar cases + stats, or an empty result on fallback."""
-    ml = _import_ml()
-    if ml is None or not hasattr(ml, "retrieve"):
+    """Return top-k similar cases + stats, or an empty result on fallback.
+
+    ``ml.retrieval.retrieve`` returns a flat ``list[dict]`` (one per case,
+    highest similarity first). Older stubs returned an object with ``.cases`` /
+    ``.stats``; both shapes are tolerated.
+    """
+    ml_retrieve, _ = _load_ml_callables()
+    if ml_retrieve is None:
         return RetrievalResult()
     try:
-        raw = ml.retrieve(query, category, k)
+        raw = ml_retrieve(query, k, category)
     except TypeError:
         # tolerate a (query, k) signature
         try:
-            raw = ml.retrieve(query, k)
+            raw = ml_retrieve(query, k)
         except Exception as exc:  # noqa: BLE001
-            logger.warning("ml.retrieve failed, falling back: %s", exc)
+            logger.warning("ml retrieve failed, falling back: %s", exc)
             return RetrievalResult()
     except Exception as exc:  # noqa: BLE001
-        logger.warning("ml.retrieve failed, falling back: %s", exc)
+        logger.warning("ml retrieve failed, falling back: %s", exc)
         return RetrievalResult()
 
-    raw_cases = _get(raw, "cases", []) or []
+    # Real shape is a list; legacy stub shape is an object/dict with .cases.
+    raw_cases = raw if isinstance(raw, list) else (_get(raw, "cases", []) or [])
     cases = [c for c in (_normalise_case(rc) for rc in raw_cases) if c is not None]
-    stats = _get(raw, "stats", {}) or {}
+    stats = {} if isinstance(raw, list) else (_get(raw, "stats", {}) or {})
     sample_size = _get(stats, "n")
     if sample_size is None:
         sample_size = len(cases)
     counts = _get(stats, "outcome_counts") or _counts_from_cases(cases)
-    prov = _get(raw, "provenance", {}) or {}
+    prov = {} if isinstance(raw, list) else (_get(raw, "provenance", {}) or {})
     return RetrievalResult(
         cases=cases,
         sample_size=int(sample_size),
@@ -147,30 +162,44 @@ def retrieve(query: str, category: str, k: int = 20) -> RetrievalResult:
 
 
 def predict_outcome(query: str, category: str) -> OutcomePrediction:
-    """Return a calibrated outcome prediction, or an abstained one on fallback."""
-    ml = _import_ml()
-    if ml is None or not hasattr(ml, "predict_outcome"):
+    """Return a calibrated outcome prediction, or an abstained one on fallback.
+
+    ``ml.predict.predict_outcome`` returns a dict with ``probs`` / ``abstain`` /
+    ``n_similar`` / ``model_id``. Legacy ``probabilities`` / ``abstained`` / ``n``
+    keys are tolerated too.
+    """
+    _, ml_predict = _load_ml_callables()
+    if ml_predict is None:
         return OutcomePrediction(abstained=True)
     try:
-        raw = ml.predict_outcome(query, category)
+        raw = ml_predict(query, category)
     except Exception as exc:  # noqa: BLE001
-        logger.warning("ml.predict_outcome failed, abstaining: %s", exc)
+        logger.warning("ml predict_outcome failed, abstaining: %s", exc)
         return OutcomePrediction(abstained=True)
 
-    probs_raw = _get(raw, "probabilities")
+    probs_raw = _get(raw, "probs")
+    if not isinstance(probs_raw, dict):
+        probs_raw = _get(raw, "probabilities")
     probabilities = None
     if isinstance(probs_raw, dict) and all(o in probs_raw for o in _OUTCOMES):
         try:
             probabilities = {o: float(probs_raw[o]) for o in _OUTCOMES}
         except (TypeError, ValueError):
             probabilities = None
-    abstained = bool(_get(raw, "abstained", probabilities is None))
+        else:
+            # ml rounds each class prob to 4 dp, so they can sum to 1.0001 — a
+            # shown-odds-that-don't-total-100% defect. Renormalise to sum to 1.
+            total = sum(probabilities.values())
+            if total > 0:
+                probabilities = {o: probabilities[o] / total for o in _OUTCOMES}
+    # Real key is "abstain"; legacy is "abstained".
+    abstained = bool(_get(raw, "abstain", _get(raw, "abstained", probabilities is None)))
     prov = _get(raw, "provenance", {}) or {}
     return OutcomePrediction(
         abstained=abstained,
-        calibrated=bool(_get(raw, "calibrated", False)),
+        calibrated=(not abstained and probabilities is not None),
         probabilities=None if abstained else probabilities,
-        sample_size=int(_get(raw, "n", 0) or 0),
-        model_version=_get(prov, "model_version"),
+        sample_size=int(_get(raw, "n_similar", _get(raw, "n", 0)) or 0),
+        model_version=_get(raw, "model_id") or _get(prov, "model_version"),
         data_stamp=_get(prov, "data_stamp"),
     )
