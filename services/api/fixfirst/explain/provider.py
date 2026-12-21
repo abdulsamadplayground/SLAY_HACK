@@ -1,9 +1,13 @@
 """OpenAI-compatible LLM provider abstraction.
 
-Disabled by default: with no ``FIXFIRST_LLM_API_KEY`` the provider is inert and
-the pipeline uses template mode. The LLM only writes prose and references ids;
-it has NO tool access and never produces numbers or safety verdicts. All
-untrusted evidence is clearly delimited in the prompt as data.
+Disabled by default: with no API key the provider is inert and the pipeline
+uses template mode. Setting ``LLM_API_KEY`` (+ optional ``LLM_API_BASE_URL`` and
+``LLM_MODEL``) in ``.env`` activates it — no code change needed. The legacy
+``FIXFIRST_LLM_*`` names are also honoured as fallbacks.
+
+The LLM only writes prose and references ids; it has NO tool access and never
+produces numbers or safety verdicts. All untrusted evidence is clearly
+delimited in the prompt as data.
 """
 
 from __future__ import annotations
@@ -48,11 +52,18 @@ class LLMConfig:
 
     @classmethod
     def from_env(cls) -> LLMConfig:
+        def _env(*names: str, default: str) -> str:
+            for name in names:
+                val = os.environ.get(name)
+                if val:
+                    return val
+            return default
+
         return cls(
-            api_key=os.environ.get("FIXFIRST_LLM_API_KEY", ""),
-            base_url=os.environ.get("FIXFIRST_LLM_BASE_URL", cls.base_url),
-            model=os.environ.get("FIXFIRST_LLM_MODEL", cls.model),
-            timeout_s=float(os.environ.get("FIXFIRST_LLM_TIMEOUT", cls.timeout_s)),
+            api_key=_env("LLM_API_KEY", "FIXFIRST_LLM_API_KEY", default=""),
+            base_url=_env("LLM_API_BASE_URL", "FIXFIRST_LLM_BASE_URL", default=cls.base_url),
+            model=_env("LLM_MODEL", "FIXFIRST_LLM_MODEL", default=cls.model),
+            timeout_s=float(_env("LLM_TIMEOUT", "FIXFIRST_LLM_TIMEOUT", default=str(cls.timeout_s))),
         )
 
 
