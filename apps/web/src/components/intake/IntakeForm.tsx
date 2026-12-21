@@ -6,6 +6,7 @@ import {
   type IntakeSubmission,
 } from "../../lib/intakeLimits.ts";
 import MediaUpload, { type MediaState } from "./MediaUpload.tsx";
+import Button from "../ui/Button.tsx";
 
 const PLACEHOLDER =
   "e.g. My vacuum lost most of its suction over the last week. No strange smell. It still turns on normally.";
@@ -62,16 +63,21 @@ export default function IntakeForm({
                 role="radio"
                 aria-checked={active}
                 onClick={() => setCategory(c.id)}
-                className={`tap-target flex items-center gap-3 rounded-lg border px-3 py-2 text-left ${
+                className={`tap-target flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
                   active
-                    ? "border-verdict-safe bg-verdict-safe-bg font-medium"
-                    : "border-gray-300 hover:bg-gray-50"
+                    ? "border-brand-600 bg-brand-50 font-semibold text-brand-900 ring-1 ring-brand-600"
+                    : "border-line bg-white hover:border-brand-300 hover:bg-brand-50/50"
                 }`}
               >
-                <span aria-hidden="true" className="text-lg">
+                <span aria-hidden="true" className="text-xl">
                   {c.icon}
                 </span>
                 {c.label}
+                {active && (
+                  <span aria-hidden="true" className="ml-auto text-brand-700">
+                    ✓
+                  </span>
+                )}
               </button>
             );
           })}
@@ -100,7 +106,7 @@ export default function IntakeForm({
           placeholder={PLACEHOLDER}
           aria-describedby="fault-help"
           aria-invalid={textError || undefined}
-          className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-verdict-safe"
+          className="w-full rounded-xl border border-line p-3 text-sm focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
         />
         <div className="mt-1 flex justify-between text-xs text-muted">
           <span>
@@ -120,13 +126,13 @@ export default function IntakeForm({
       <MediaUpload value={media} onChange={setMedia} />
 
       {/* Consent */}
-      <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-        <label className="flex items-start gap-2 text-sm">
+      <div className="rounded-xl border border-line bg-gray-50 p-4">
+        <label className="flex items-start gap-3 text-sm">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-1 h-4 w-4"
+            className="mt-0.5 h-5 w-5 accent-brand-700"
             aria-invalid={consentError || undefined}
           />
           <span>
@@ -142,13 +148,15 @@ export default function IntakeForm({
         )}
       </div>
 
-      <button
+      <Button
         type="submit"
-        disabled={submitting}
-        className="tap-target flex w-full items-center justify-center rounded-lg bg-verdict-safe px-4 py-3 font-semibold text-white disabled:opacity-60"
+        size="lg"
+        block
+        loading={submitting}
+        loadingText="Diagnosing…"
       >
-        {submitting ? "Diagnosing…" : "Get my diagnosis"}
-      </button>
+        Get my diagnosis
+      </Button>
     </form>
   );
 }

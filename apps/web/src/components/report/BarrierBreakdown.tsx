@@ -30,12 +30,12 @@ export default function BarrierBreakdown({ stats }: { stats: ReportStats }) {
                 </span>
               </div>
               <div
-                className="h-2.5 w-full overflow-hidden rounded bg-gray-200"
+                className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100"
                 role="img"
                 aria-label={`${label}: ${count} of ${total}, ${pct(frac)}`}
               >
                 <div
-                  className="h-full bg-muted"
+                  className="h-full min-w-[0.25rem] rounded-full bg-gray-400"
                   style={{ width: `${Math.round(frac * 100)}%` }}
                 />
               </div>

@@ -76,12 +76,12 @@ export default function EvidenceExplorer({
       title="Evidence Explorer"
       subtitle="Explore the real repairs behind these numbers."
     >
-      <div className="space-y-5 rounded-lg border border-gray-200 p-3">
+      <div className="space-y-5 rounded-xl border border-line bg-white p-4 shadow-card">
         {stats.n > 0 && <OutcomeBars stats={stats} />}
         <BarrierBreakdown stats={stats} />
 
         {!hasCases && (
-          <p className="rounded border border-dashed border-gray-300 p-3 text-sm text-muted">
+          <p className="rounded-lg border border-dashed border-line p-3 text-sm text-muted">
             No closely matching repair cases were retrieved for this
             description.
           </p>
@@ -102,7 +102,7 @@ export default function EvidenceExplorer({
               <select
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="tap-target rounded border border-gray-300 px-2 py-1 text-sm"
+                className="tap-target rounded-lg border border-line bg-white px-2 py-1 text-sm"
               >
                 <option value={ALL}>All</option>
                 {countries.map((c) => (
@@ -117,7 +117,7 @@ export default function EvidenceExplorer({
               <select
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
-                className="tap-target rounded border border-gray-300 px-2 py-1 text-sm"
+                className="tap-target rounded-lg border border-line bg-white px-2 py-1 text-sm"
               >
                 <option value={ALL}>All</option>
                 {years.map((y) => (
@@ -134,7 +134,7 @@ export default function EvidenceExplorer({
                   setCountry(ALL);
                   setYear(ALL);
                 }}
-                className="tap-target rounded border border-gray-300 px-2 py-1 text-xs"
+                className="tap-target rounded-lg border border-line px-2 py-1 text-xs text-brand-800 hover:bg-brand-50"
               >
                 Clear
               </button>
@@ -142,7 +142,7 @@ export default function EvidenceExplorer({
           </div>
 
           {visible.length === 0 ? (
-            <p className="rounded border border-dashed border-gray-300 p-3 text-sm text-muted">
+            <p className="rounded-lg border border-dashed border-line p-3 text-sm text-muted">
               No example cases match these filters.
             </p>
           ) : (

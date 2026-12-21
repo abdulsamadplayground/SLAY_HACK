@@ -1,7 +1,6 @@
 import { forwardRef } from "react";
 import type { SimilarCase } from "../../types/report.ts";
-import { OUTCOME_LABEL } from "../../types/report.ts";
-import { OUTCOME_BAR_CLASS, pct } from "../../lib/report.ts";
+import { OUTCOME_TOKENS, pct } from "../../lib/report.ts";
 
 /**
  * One retrieved case, shown as evidence the user can read. Source-cited by
@@ -16,10 +15,10 @@ const SimilarCaseCard = forwardRef<
   return (
     <li
       ref={ref}
-      className={`rounded-lg border p-3 ${
+      className={`rounded-xl border bg-white p-4 shadow-card transition-shadow ${
         highlighted
-          ? "border-verdict-safe ring-2 ring-verdict-safe"
-          : "border-gray-200"
+          ? "border-brand-500 ring-2 ring-brand-500"
+          : "border-line"
       }`}
     >
       <div className="flex items-center justify-between gap-2">
@@ -27,10 +26,13 @@ const SimilarCaseCard = forwardRef<
         {c.outcome && (
           <span className="inline-flex items-center gap-1 text-xs">
             <span
-              className={`inline-block h-2 w-2 rounded-full ${OUTCOME_BAR_CLASS[c.outcome]}`}
+              className={`inline-block h-2 w-2 rounded-full ${OUTCOME_TOKENS[c.outcome].fillClass}`}
               aria-hidden="true"
             />
-            {OUTCOME_LABEL[c.outcome]}
+            <span aria-hidden="true" className={OUTCOME_TOKENS[c.outcome].textClass}>
+              {OUTCOME_TOKENS[c.outcome].icon}
+            </span>
+            {OUTCOME_TOKENS[c.outcome].label}
           </span>
         )}
       </div>

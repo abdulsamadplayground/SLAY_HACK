@@ -14,7 +14,7 @@ export default function VerdictBanner({ safety }: { safety: SafetyBlock }) {
       {safety.emergency && (
         <div
           role="alert"
-          className="rounded-lg border-2 border-verdict-danger bg-verdict-danger-bg p-3 text-verdict-danger"
+          className="rounded-xl border-2 border-verdict-danger bg-verdict-danger-bg p-4 text-verdict-danger shadow-card"
         >
           <p className="flex items-start gap-2 text-sm font-semibold">
             <span aria-label="Emergency" role="img">
@@ -26,7 +26,7 @@ export default function VerdictBanner({ safety }: { safety: SafetyBlock }) {
       )}
 
       <div
-        className={`rounded-lg border-2 ${t.borderClass} ${t.bgClass} p-4`}
+        className={`rounded-xl border-2 ${t.borderClass} ${t.bgClass} p-4 shadow-card`}
         role="status"
       >
         <div className="flex items-center gap-3">

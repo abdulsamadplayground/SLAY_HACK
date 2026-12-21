@@ -12,7 +12,7 @@
   }
 
   body {
-    @apply bg-gray-100 text-ink font-sans antialiased;
+    @apply bg-gray-50 text-ink font-sans antialiased;
     margin: 0;
     /* Respect notches on mobile (viewport-fit=cover). */
     padding: env(safe-area-inset-top) env(safe-area-inset-right)
@@ -21,12 +21,15 @@
 
   /* Visible focus for keyboard users (WCAG AA). */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-verdict-safe;
+    @apply outline-2 outline-offset-2 outline-brand-600;
     outline-style: solid;
   }
 
   a {
-    @apply text-verdict-safe underline underline-offset-2;
+    @apply text-brand-700 underline underline-offset-2;
+  }
+  a:hover {
+    @apply text-brand-800;
   }
 }
 
@@ -34,6 +37,11 @@
   /* Touch targets >= 44px (ui-guidelines). */
   .tap-target {
     @apply min-h-[44px] min-w-[44px];
+  }
+
+  /* A standard content card: soft elevation, consistent radius. */
+  .card {
+    @apply rounded-xl border border-line bg-white shadow-card;
   }
 }
 

@@ -24,9 +24,12 @@ export default function NextSteps({
     >
       <ol className="space-y-3">
         {steps.map((s, i) => (
-          <li key={s.action_id} className="rounded-lg border border-gray-200 p-3">
+          <li
+            key={s.action_id}
+            className="rounded-xl border border-line bg-white p-4 shadow-card"
+          >
             <div className="flex items-start gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-verdict-safe text-sm font-bold text-white">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white">
                 {i + 1}
               </span>
               <div className="min-w-0">

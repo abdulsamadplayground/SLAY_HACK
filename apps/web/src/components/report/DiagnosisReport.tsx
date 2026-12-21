@@ -10,6 +10,8 @@ import WhatWeNoticed from "./WhatWeNoticed.tsx";
 import NextSteps from "./NextSteps.tsx";
 import HelpSection from "./HelpSection.tsx";
 import Limitations from "./Limitations.tsx";
+import Pill from "../ui/Pill.tsx";
+import Button from "../ui/Button.tsx";
 
 const MODE_LABEL: Record<Report["mode"], string> = {
   llm: "LLM explanation",
@@ -49,21 +51,21 @@ export default function DiagnosisReport({
       {/* Fixture / mode banner — mock data is always labelled. */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {report.is_fixture && (
-          <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-verdict-check">
-            Sample data (fixture) — numbers are illustrative, not measured
-          </span>
+          <Pill tone="warning">
+            Sample data (fixture) — illustrative, not measured
+          </Pill>
         )}
-        <span className="rounded bg-gray-100 px-2 py-0.5 text-muted">
+        <Pill tone="neutral">
           {report.category_label} · {MODE_LABEL[report.mode]}
-        </span>
+        </Pill>
         {showPassportLink && (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={openPassport}
-            className="tap-target ml-auto rounded border border-gray-300 px-2 py-1 font-medium text-ink hover:bg-gray-50 print:hidden"
+            className="ml-auto !px-3 !py-1.5 !text-xs print:hidden"
           >
             Save / print ↗
-          </button>
+          </Button>
         )}
       </div>
 
@@ -96,7 +98,7 @@ export default function DiagnosisReport({
 
       <Limitations items={report.limitations} />
 
-      <section className="border-t border-gray-200 pt-3 text-xs text-muted">
+      <section className="border-t border-line pt-3 text-xs text-muted">
         {report.disclaimer && <p className="mb-2">{report.disclaimer}</p>}
         <p>
           Repair cases from the{" "}

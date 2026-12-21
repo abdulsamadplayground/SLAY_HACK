@@ -24,7 +24,7 @@ export default function CausesList({
         {causes.map((c) => (
           <li
             key={c.id}
-            className="rounded-lg border border-gray-200 p-3"
+            className="rounded-xl border border-line bg-white p-4 shadow-card"
           >
             <h3 className="font-semibold">{c.title}</h3>
             <p className="mt-1 text-sm text-muted">{c.description}</p>
@@ -37,14 +37,14 @@ export default function CausesList({
                       key={id}
                       type="button"
                       onClick={() => onCiteClick(id)}
-                      className="tap-target rounded border border-gray-300 px-2 py-0.5 font-mono text-xs text-ink hover:bg-gray-100"
+                      className="tap-target rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono text-xs text-brand-800 hover:bg-brand-100"
                     >
                       {id}
                     </button>
                   ) : (
                     <span
                       key={id}
-                      className="rounded border border-gray-300 px-2 py-0.5 font-mono text-xs"
+                      className="rounded-md border border-line px-2 py-0.5 font-mono text-xs text-muted"
                     >
                       {id}
                     </span>

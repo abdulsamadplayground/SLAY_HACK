@@ -18,10 +18,10 @@ export default function HelpSection({ help }: { help?: HelpLink[] }) {
                 href={h.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="tap-target flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-2 no-underline text-ink hover:bg-gray-50"
+                className="tap-target flex items-center justify-between gap-2 rounded-xl border border-line bg-white px-4 py-3 no-underline text-ink shadow-card hover:bg-brand-50"
               >
                 <span className="text-sm font-medium">{h.name}</span>
-                <span aria-hidden="true" className="text-muted">
+                <span aria-hidden="true" className="text-brand-700">
                   ↗
                 </span>
               </a>
@@ -29,7 +29,7 @@ export default function HelpSection({ help }: { help?: HelpLink[] }) {
           ) : (
             <li
               key={`help-${i}`}
-              className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-ink"
+              className="rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink shadow-card"
             >
               {h.name}
             </li>

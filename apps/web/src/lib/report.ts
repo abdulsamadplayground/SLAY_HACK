@@ -51,10 +51,54 @@ export const VERDICT_TOKENS: Record<Verdict, VerdictToken> = {
   },
 };
 
+/**
+ * Outcome status presentation tokens for the odds + Evidence Explorer bars.
+ * Each class is paired with an icon + text label so the distinction never
+ * relies on colour alone (ui-guidelines §4); the palette is colourblind-safe.
+ */
+export interface OutcomeToken {
+  label: string;
+  icon: string;
+  iconLabel: string;
+  /** Solid fill colour for a bar. */
+  fillClass: string;
+  /** Soft tint for chips/legend swatches. */
+  softBgClass: string;
+  textClass: string;
+}
+
+export const OUTCOME_TOKENS: Record<Outcome, OutcomeToken> = {
+  fixed: {
+    label: "Fixed",
+    icon: "✓",
+    iconLabel: "Fixed",
+    fillClass: "bg-outcome-fixed",
+    softBgClass: "bg-outcome-fixed-bg",
+    textClass: "text-outcome-fixed",
+  },
+  repairable: {
+    label: "Repairable",
+    icon: "🔧",
+    iconLabel: "Repairable",
+    fillClass: "bg-outcome-repairable",
+    softBgClass: "bg-outcome-repairable-bg",
+    textClass: "text-outcome-repairable",
+  },
+  end_of_life: {
+    label: "End of life",
+    icon: "✕",
+    iconLabel: "End of life",
+    fillClass: "bg-outcome-eol",
+    softBgClass: "bg-outcome-eol-bg",
+    textClass: "text-outcome-eol",
+  },
+};
+
+/** @deprecated use OUTCOME_TOKENS[o].fillClass */
 export const OUTCOME_BAR_CLASS: Record<Outcome, string> = {
-  fixed: "bg-verdict-safe",
-  repairable: "bg-verdict-check",
-  end_of_life: "bg-verdict-danger",
+  fixed: OUTCOME_TOKENS.fixed.fillClass,
+  repairable: OUTCOME_TOKENS.repairable.fillClass,
+  end_of_life: OUTCOME_TOKENS.end_of_life.fillClass,
 };
 
 /** Format a 0..1 probability as a whole-number percent string. */

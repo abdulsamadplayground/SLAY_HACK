@@ -1,4 +1,5 @@
 import type { EvidenceBlock } from "../../types/report.ts";
+import Pill from "../ui/Pill.tsx";
 
 /**
  * "What your photo and audio showed" — the findings the extractors returned for
@@ -19,12 +20,12 @@ export default function WhatWeNoticed({
   if (!hasPhotoNotes && !audioText) return null;
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+    <div className="rounded-xl border border-line bg-gray-50 p-4">
       <p className="flex items-center gap-2 text-sm font-semibold">
         What your photo and audio showed
-        <span className="rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
+        <Pill tone="warning" className="uppercase tracking-wide">
           Unverified
-        </span>
+        </Pill>
       </p>
       <ul className="mt-2 space-y-1.5 text-sm text-ink">
         {photos.map((p, i) => (

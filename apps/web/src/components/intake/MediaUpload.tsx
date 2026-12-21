@@ -75,7 +75,7 @@ export default function MediaUpload({
         </p>
       )}
 
-      <p className="rounded bg-gray-50 p-2 text-xs text-muted">
+      <p className="rounded-lg bg-gray-50 p-3 text-xs text-muted">
         Photos and audio are analysed for safety-relevant clues and the findings
         are shown with your report. Findings are automated and labelled{" "}
         <strong>unverified</strong>. Images have their location and camera
@@ -96,6 +96,8 @@ function PhotoField({
   onRemove: (i: number) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const full = photos.length >= PHOTO.maxCount;
   return (
     <div>
       <p className="mb-1 text-sm font-medium">
@@ -115,10 +117,33 @@ function PhotoField({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        disabled={photos.length >= PHOTO.maxCount}
-        className="tap-target rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:opacity-50"
+        disabled={full}
+        onDragOver={(e) => {
+          if (full) return;
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          if (!full) onAdd(e.dataTransfer.files);
+        }}
+        className={`flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-sm transition-colors disabled:opacity-50 ${
+          dragging
+            ? "border-brand-500 bg-brand-50"
+            : "border-line hover:border-brand-400 hover:bg-brand-50/50"
+        }`}
       >
-        + Add photo
+        <span aria-hidden="true" className="text-xl text-brand-700">
+          +
+        </span>
+        <span className="font-medium text-ink">
+          {full ? "Photo limit reached" : "Add a photo"}
+        </span>
+        <span className="text-xs text-muted">
+          {full ? `Up to ${PHOTO.maxCount}` : "Tap to choose, or drop an image here"}
+        </span>
       </button>
       {photos.length > 0 && (
         <ul className="mt-2 grid grid-cols-3 gap-2">
@@ -152,7 +177,7 @@ function PhotoThumb({ file }: { file: File }) {
     <img
       src={url}
       alt={file.name}
-      className="aspect-square w-full rounded-lg border border-gray-200 object-cover"
+      className="aspect-square w-full rounded-xl border border-line object-cover"
     />
   );
 }
@@ -259,7 +284,7 @@ function AudioField({
           <button
             type="button"
             onClick={stopRecording}
-            className="tap-target ml-auto rounded border border-verdict-danger px-2 py-1 text-sm font-medium text-verdict-danger"
+            className="tap-target ml-auto rounded-lg border border-verdict-danger px-3 py-1.5 text-sm font-medium text-verdict-danger hover:bg-white"
           >
             Stop
           </button>
@@ -269,9 +294,12 @@ function AudioField({
           <button
             type="button"
             onClick={startRecording}
-            className="tap-target rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="tap-target inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium hover:border-brand-400 hover:bg-brand-50/50"
           >
-            ● Record
+            <span aria-hidden="true" className="text-verdict-danger">
+              ●
+            </span>{" "}
+            Record
           </button>
           <input
             ref={inputRef}
@@ -286,8 +314,11 @@ function AudioField({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="tap-target rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="tap-target inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium hover:border-brand-400 hover:bg-brand-50/50"
           >
+            <span aria-hidden="true" className="text-brand-700">
+              ↑
+            </span>{" "}
             Upload clip
           </button>
         </div>
@@ -300,7 +331,7 @@ function AudioField({
             type="button"
             onClick={() => onSet(null)}
             aria-label="Remove audio"
-            className="tap-target rounded border border-gray-300 px-2 py-1 text-sm"
+            className="tap-target rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-gray-50"
           >
             Remove
           </button>

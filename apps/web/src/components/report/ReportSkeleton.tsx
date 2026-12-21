@@ -8,14 +8,14 @@ export default function ReportSkeleton() {
         Preparing your diagnosis…
       </p>
       <div aria-hidden="true" className="animate-pulse space-y-6">
-        <div className="h-24 rounded-lg bg-gray-200" />
+        <div className="h-24 rounded-xl bg-gray-200" />
         <div className="space-y-2">
           <div className="h-4 w-1/2 rounded bg-gray-200" />
           <div className="h-3 rounded bg-gray-200" />
           <div className="h-3 rounded bg-gray-200" />
           <div className="h-3 w-5/6 rounded bg-gray-200" />
         </div>
-        <div className="h-40 rounded-lg bg-gray-200" />
+        <div className="h-40 rounded-xl bg-gray-200" />
       </div>
     </div>
   );
