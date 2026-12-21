@@ -17,7 +17,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       <div className="mx-auto flex min-h-screen max-w-app flex-col bg-white shadow-sm">
-        <header className="sticky top-0 z-10 border-b border-gray-200 bg-white/95 px-4 py-3 backdrop-blur">
+        <header className="sticky top-0 z-10 border-b border-gray-200 bg-white/95 px-4 py-3 backdrop-blur print:hidden">
           <Link
             to="/"
             className="flex items-center gap-2 font-semibold no-underline text-ink"
@@ -36,7 +36,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
 
-        <footer className="border-t border-gray-200 px-4 py-3 text-xs text-muted">
+        <footer className="border-t border-gray-200 px-4 py-3 text-xs text-muted print:hidden">
           Guidance, not a certified inspection. Repair data: Open Repair Alliance
           (CC BY-SA 4.0).
         </footer>

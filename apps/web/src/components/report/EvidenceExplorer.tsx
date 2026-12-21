@@ -28,12 +28,23 @@ export default function EvidenceExplorer({
   const refs = useRef<Record<string, HTMLLIElement | null>>({});
 
   const countries = useMemo(
-    () => Array.from(new Set(similar_cases.map((c) => c.country))).sort(),
+    () =>
+      Array.from(
+        new Set(
+          similar_cases.map((c) => c.country).filter((v): v is string => !!v),
+        ),
+      ).sort(),
     [similar_cases],
   );
   const years = useMemo(
     () =>
-      Array.from(new Set(similar_cases.map((c) => c.year)))
+      Array.from(
+        new Set(
+          similar_cases
+            .map((c) => c.year)
+            .filter((v): v is number => v != null),
+        ),
+      )
         .sort((a, b) => b - a)
         .map(String),
     [similar_cases],
@@ -48,6 +59,8 @@ export default function EvidenceExplorer({
       ),
     [similar_cases, country, year],
   );
+
+  const hasCases = similar_cases.length > 0;
 
   // When a citation elsewhere is tapped, clear filters so the case is visible,
   // then scroll it into view.
@@ -65,11 +78,19 @@ export default function EvidenceExplorer({
       subtitle="Explore the real repairs behind these numbers."
     >
       <div className="space-y-5 rounded-lg border border-gray-200 p-3">
-        <OutcomeBars stats={stats} />
+        {stats.n > 0 && <OutcomeBars stats={stats} />}
         <BarrierBreakdown stats={stats} />
 
         <WhatWeNoticed evidence={evidence} />
 
+        {!hasCases && (
+          <p className="rounded border border-dashed border-gray-300 p-3 text-sm text-muted">
+            No closely matching repair cases were retrieved for this
+            description.
+          </p>
+        )}
+
+        {hasCases && (
         <div>
           <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-semibold">Example cases</p>
@@ -143,11 +164,17 @@ export default function EvidenceExplorer({
           )}
 
           <p className="mt-2 text-xs text-muted">
-            The bars above describe all {stats.n.toLocaleString()} retrieved
-            cases; the examples are a readable sample you can filter. Case data:
-            Open Repair Alliance (CC BY-SA 4.0), shown anonymised.
+            {stats.n > 0 && (
+              <>
+                The bars above describe the {stats.n.toLocaleString()} retrieved
+                cases with a known outcome; the examples are a readable sample
+                you can filter.{" "}
+              </>
+            )}
+            Case data: Open Repair Alliance (CC BY-SA 4.0), shown anonymised.
           </p>
         </div>
+        )}
       </div>
     </Section>
   );

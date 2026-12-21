@@ -24,20 +24,24 @@ const SimilarCaseCard = forwardRef<
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-xs text-muted">{c.case_id}</span>
-        <span className="inline-flex items-center gap-1 text-xs">
-          <span
-            className={`inline-block h-2 w-2 rounded-full ${OUTCOME_BAR_CLASS[c.outcome]}`}
-            aria-hidden="true"
-          />
-          {OUTCOME_LABEL[c.outcome]}
-        </span>
+        {c.outcome && (
+          <span className="inline-flex items-center gap-1 text-xs">
+            <span
+              className={`inline-block h-2 w-2 rounded-full ${OUTCOME_BAR_CLASS[c.outcome]}`}
+              aria-hidden="true"
+            />
+            {OUTCOME_LABEL[c.outcome]}
+          </span>
+        )}
       </div>
       <p className="mt-1 text-sm text-ink">{c.snippet}</p>
       {c.barrier && (
         <p className="mt-1 text-xs text-muted">Barrier: {c.barrier}</p>
       )}
       <p className="mt-2 text-xs text-muted">
-        {c.country} · {c.year} · similarity {pct(c.similarity)}
+        {[c.country, c.year, `similarity ${pct(c.similarity)}`]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
     </li>
   );
