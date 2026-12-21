@@ -15,7 +15,7 @@ import sys
 def main() -> int:
     try:
         event = json.load(sys.stdin)
-    except Exception:
+    except Exception:  # noqa: BLE001 - hook is non-blocking; never fail an edit
         return 0
 
     ti = event.get("tool_input") or {}
@@ -29,17 +29,18 @@ def main() -> int:
         if ruff:
             try:
                 r = subprocess.run([ruff, "check", "--quiet", path],
-                                   capture_output=True, text=True, timeout=45)
+                                   capture_output=True, text=True, timeout=45, check=False)
                 if r.returncode != 0 and (r.stdout or r.stderr):
-                    print("ruff findings in %s:\n%s" % (path, (r.stdout or r.stderr).strip()))
-            except Exception:
+                    findings = (r.stdout or r.stderr).strip()
+                    print(f"ruff findings in {path}:\n{findings}")
+            except Exception:  # noqa: BLE001, S110 - hook is non-blocking; ruff is best-effort
                 pass
 
     # Remind on safety-logic changes (see CLAUDE.md / docs/steering/safety.md)
     norm = path.replace("\\", "/")
-    if "safety" in norm and (norm.endswith(".py") or norm.endswith(".yaml") or norm.endswith(".yml")):
-        print("REMINDER: safety logic changed in %s — add/update deterministic tests "
-              "(target 100%% recall on the dangerous set) before committing with a `safety:` prefix." % path)
+    if "safety" in norm and norm.endswith((".py", ".yaml", ".yml")):
+        print(f"REMINDER: safety logic changed in {path} — add/update deterministic tests "
+              "(target 100% recall on the dangerous set) before committing with a `safety:` prefix.")
 
     return 0
 
