@@ -1,0 +1,13 @@
+{
+  "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+  "n_texts": 1000,
+  "batch_size": 64,
+  "seconds": 0.392,
+  "texts_per_sec": 2553.1,
+  "ms_per_text": 0.392,
+  "n_corpus_rows": 102101,
+  "est_full_corpus_seconds": 40.0,
+  "platform": "macOS-26.5.1-arm64-arm-64bit",
+  "processor": "arm",
+  "measured": "2026-12-20"
+}

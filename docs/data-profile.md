@@ -87,4 +87,7 @@ harness (accuracy with and without masking, plus the temporal split as a robustn
 - **Item 2 — ≥3 deep categories with ≥1,000 usable English rows:** ✅ PASS
   (vacuum_cleaner=8,341, power_tool=6,487, small_kitchen_appliance=16,779).
 - **Item 3 — leakage audit done + handled:** ✅ done (above); handling plan recorded.
-- **Item 4 — classifier beats majority baseline (log loss AND macro-F1):** evaluated in S2.
+- **Item 4 — classifier beats majority baseline (log loss AND macro-F1):** ✅ PASS (production model `m1_tfidf_lr`, leakage-masked; see `eval/results/summary.md`).
+  - random: model log loss 0.6955 vs baseline 1.0174; model macro-F1 0.6682 vs baseline 0.2303 → pass.
+  - temporal: model log loss 0.6623 vs baseline 1.0041; model macro-F1 0.6757 vs baseline 0.2353 → pass.
+  - Leakage masking cost (random): Δmacro-F1 -0.0163, Δlog loss +0.0385 (masked is the production regime).

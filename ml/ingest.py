@@ -10,6 +10,7 @@ Prints a Gate 1 items 1-3 summary.
 from __future__ import annotations
 
 import datetime as dt
+import json
 
 import pandas as pd
 
@@ -28,6 +29,30 @@ def _table(headers, rows) -> str:
     for r in rows:
         out.append("| " + " | ".join(str(c) for c in r) + " |")
     return "\n".join(out)
+
+
+def _gate1_item4_md() -> str:
+    """Render Gate 1 item 4 from the S2 eval artefact if present, else a pending note."""
+    path = C.REPO / "eval" / "results" / "gate1_item4.json"
+    if not path.exists():
+        return "- **Item 4 — classifier beats majority baseline (log loss AND macro-F1):** evaluated in S2."
+    g = json.loads(path.read_text())
+    verdict = "✅ PASS" if g["pass"] else "❌ FAIL"
+    lines = [
+        (f"- **Item 4 — classifier beats majority baseline (log loss AND macro-F1):** {verdict} "
+         f"(production model `{g['production_model']}`, {g['regime']}; see `eval/results/summary.md`)."),
+    ]
+    for s, v in g["per_split"].items():
+        lines.append(
+            f"  - {s}: model log loss {v['model_log_loss']} vs baseline {v['baseline_log_loss']}; "
+            f"model macro-F1 {v['model_macro_f1']} vs baseline {v['baseline_macro_f1']} "
+            f"→ {'pass' if v['pass'] else 'FAIL'}.")
+    ld = g.get("leakage_delta", {}).get("random")
+    if ld:
+        lines.append(
+            f"  - Leakage masking cost (random): Δmacro-F1 {ld['delta_macro_f1_masked_minus_raw']:+}, "
+            f"Δlog loss {ld['delta_log_loss_masked_minus_raw']:+} (masked is the production regime).")
+    return "\n".join(lines)
 
 
 def build_profile(raw: pd.DataFrame, clean_df: pd.DataFrame, counts: dict, leak: dict) -> str:
@@ -117,7 +142,7 @@ harness (accuracy with and without masking, plus the temporal split as a robustn
 - **Item 2 — ≥3 deep categories with ≥{_fmt(C.GATE1_MIN_PER_CATEGORY)} usable English rows:** {'✅ PASS' if gate1_ok else '❌ FAIL'}
   ({', '.join(f'{c}={_fmt(deep_usable[c])}' for c in C.DEEP_CATEGORIES)}).
 - **Item 3 — leakage audit done + handled:** ✅ done (above); handling plan recorded.
-- **Item 4 — classifier beats majority baseline (log loss AND macro-F1):** evaluated in S2.
+{_gate1_item4_md()}
 """
     return md
 

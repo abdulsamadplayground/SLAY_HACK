@@ -18,10 +18,10 @@ ingest:
 	@if [ -x .venv/bin/python ]; then .venv/bin/python -m ml.ingest; else echo "venv missing - run: make setup"; fi
 
 train:
-	@echo "builds retrieval index + trains/calibrates the outcome model into weights/ (spec S2, once code exists)"
+	@if [ -x .venv/bin/python ]; then .venv/bin/python -m ml.train; else echo "venv missing - run: make setup"; fi
 
 eval:
-	@echo "runs eval/scripts harness into eval/results/ once implemented (skill: run-evaluation)"
+	@if [ -x .venv/bin/python ]; then .venv/bin/python -m eval.scripts.run_eval; else echo "venv missing - run: make setup"; fi
 
 pre-commit:
 	@sh scripts/pre-commit.sh

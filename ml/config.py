@@ -15,6 +15,13 @@ CLEANED_DIR = REPO / "data" / "cleaned"
 CLEANED_PARQUET = CLEANED_DIR / "cases.parquet"
 PROFILE_MD = REPO / "docs" / "data-profile.md"
 
+# S2 model/index artefacts (gitignored; regenerate with `make train`).
+WEIGHTS_DIR = REPO / "weights"
+HF_CACHE_DIR = REPO / ".hf_cache"          # sentence-transformers / HF model cache
+EMB_CACHE_DIR = WEIGHTS_DIR / "embeddings"  # cached case embeddings (.npy)
+MODELS_DIR = WEIGHTS_DIR / "models"         # pickled classifiers + calibrators
+INDEX_DIR = WEIGHTS_DIR / "index"           # retrieval index artefacts
+
 DATA_VERSION = "ORA v0.3 aggregate_202607 eee"
 
 # --- outcome mapping (the prediction target) ---
@@ -84,6 +91,26 @@ def scrub_pii(text: str) -> str:
     text = PHONE_RE.sub("[phone]", text)
     return text
 
+
+# --- S2: embedding model ---
+# Small, CPU-friendly, Apache-2.0 sentence encoder. Pin the revision for repro;
+# recorded in ATTRIBUTIONS.md.
+EMB_MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
+EMB_MODEL_REVISION = "main"
+EMB_DIM = 384
+EMB_BATCH_SIZE = 64
+
+# --- S2: retrieval defaults ---
+RETRIEVE_K = 20            # default top-k similar cases
+
+# --- S2: abstention thresholds (brief §9.4; exercised in eval) ---
+# Abstain ("can't tell") when the evidence is too thin to trust a prediction.
+ABSTAIN_MIN_SIMILAR = 20       # fewer than this many usable similar cases
+ABSTAIN_MIN_SIMILARITY = 0.30  # best cosine similarity below this
+ABSTAIN_MIN_TOP_PROB = 0.45    # calibrated top-class probability below this
+
+# --- S2: outcome models ---
+MODEL_IDS = ("m1_tfidf_lr", "m2_emb_lr", "m3_knn")
 
 # --- leakage audit ---
 # Phrases in the PROBLEM text that may describe the OUTCOME (label leakage).

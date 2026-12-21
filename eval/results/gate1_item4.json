@@ -1,0 +1,56 @@
+{
+  "production_model": "m1_tfidf_lr",
+  "regime": "leakage-masked",
+  "primary_split": "random",
+  "pass": true,
+  "per_split": {
+    "random": {
+      "model_log_loss": 0.6955,
+      "baseline_log_loss": 1.0174,
+      "model_macro_f1": 0.6682,
+      "baseline_macro_f1": 0.2303,
+      "beats_log_loss": true,
+      "beats_macro_f1": true,
+      "pass": true
+    },
+    "temporal": {
+      "model_log_loss": 0.6623,
+      "baseline_log_loss": 1.0041,
+      "model_macro_f1": 0.6757,
+      "baseline_macro_f1": 0.2353,
+      "beats_log_loss": true,
+      "beats_macro_f1": true,
+      "pass": true
+    }
+  },
+  "leakage_delta": {
+    "random": {
+      "raw": {
+        "macro_f1": 0.6845,
+        "log_loss": 0.657,
+        "accuracy": 0.7303
+      },
+      "masked": {
+        "macro_f1": 0.6682,
+        "log_loss": 0.6955,
+        "accuracy": 0.7166
+      },
+      "delta_macro_f1_masked_minus_raw": -0.0163,
+      "delta_log_loss_masked_minus_raw": 0.0385
+    },
+    "temporal": {
+      "raw": {
+        "macro_f1": 0.6884,
+        "log_loss": 0.639,
+        "accuracy": 0.7402
+      },
+      "masked": {
+        "macro_f1": 0.6757,
+        "log_loss": 0.6623,
+        "accuracy": 0.7299
+      },
+      "delta_macro_f1_masked_minus_raw": -0.0127,
+      "delta_log_loss_masked_minus_raw": 0.0233
+    }
+  }
+}
