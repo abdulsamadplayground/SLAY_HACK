@@ -1,0 +1,19 @@
+{
+  "name": "FixFirst — grounded repair diagnosis",
+  "short_name": "FixFirst",
+  "description": "Describe a faulty device and get a grounded diagnosis: safety verdict, outcome odds from real repairs, and safe next steps.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#15803d",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

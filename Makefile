@@ -1,16 +1,35 @@
-.PHONY: setup dev test lint eval ingest train pre-commit update-docs
+.PHONY: setup dev api web test lint eval ingest train pre-commit update-docs
 
 setup:
 	@sh scripts/setup.sh
 
+# Launch the full local app: API in the background + web dev server in front.
+# The web dev server proxies /api to the API (VITE_API_TARGET). Node lives
+# user-space at ~/.local/node/bin (no Homebrew); prepend it where needed.
 dev:
+	@if [ -x .venv/bin/uvicorn ]; then \
+		echo "API: http://localhost:$${API_PORT:-8000}/api/health (background)"; \
+		PYTHONPATH=services/api .venv/bin/uvicorn fixfirst.main:app --port $${API_PORT:-8000} & \
+	else \
+		echo "venv missing - run: make setup"; \
+	fi
+	@echo "Web: http://localhost:$${WEB_PORT:-5173}"
+	@$(MAKE) web
+
+# Run just the FastAPI backend (foreground, with reload).
+api:
 	@if [ -x .venv/bin/uvicorn ]; then \
 		echo "API: http://localhost:$${API_PORT:-8000}/api/health"; \
 		PYTHONPATH=services/api .venv/bin/uvicorn fixfirst.main:app --reload --port $${API_PORT:-8000}; \
 	else \
 		echo "venv missing - run: make setup (or: uv run --project services/api uvicorn fixfirst.main:app)"; \
 	fi
-	@echo "Web: cd apps/web && npm run dev (once code exists)"
+
+# Run just the web dev server (apps/web).
+web:
+	@PATH="$$HOME/.local/node/bin:$$PATH"; \
+	if [ ! -d apps/web/node_modules ]; then echo "Installing web deps..."; (cd apps/web && npm install --no-audit --no-fund); fi; \
+	cd apps/web && npm run dev
 
 test:
 	@if [ -x .venv/bin/pytest ]; then .venv/bin/pytest -q; elif command -v pytest >/dev/null 2>&1; then pytest -q; else echo "pytest missing - run: make setup"; fi
