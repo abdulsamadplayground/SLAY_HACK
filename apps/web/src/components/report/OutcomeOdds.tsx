@@ -15,10 +15,17 @@ export default function OutcomeOdds({
   outcome: OutcomeBlock;
   stats: ReportStats;
 }) {
+  const n = outcome.sample_size ?? stats.n;
+  const sourceLabel =
+    outcome.basis === "similar_cases"
+      ? "Frequencies among similar real repairs"
+      : outcome.calibrated
+        ? "Calibrated estimate from similar real repairs"
+        : "Estimate from similar real repairs";
   return (
     <Section
       title="Likely outcome"
-      subtitle={`Calibrated from ${stats.n.toLocaleString()} similar real repairs (sample size n = ${stats.n.toLocaleString()}).`}
+      subtitle={`${sourceLabel} (sample size n = ${n.toLocaleString()}).`}
     >
       {outcome.abstained || !outcome.probabilities ? (
         <div className="rounded-lg border border-gray-300 bg-gray-50 p-3">

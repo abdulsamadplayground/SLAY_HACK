@@ -20,8 +20,9 @@ export interface SafetyBlock {
   verdict: Verdict;
   /** id of the deterministic rule that set this verdict (safety.md §7). */
   rule_id?: string;
-  /** Plain-language reason shown to the user. */
-  reason: string;
+  /** Plain-language reason shown to the user (optional; the verdict blurb
+   *  already explains the verdict generically). */
+  reason?: string;
   /** Shown first, before anything else, for fire/smoke/burning cases. */
   emergency?: string;
   /** True when the post-LLM gate raised the verdict (monotonic). */
@@ -38,6 +39,12 @@ export interface OutcomeBlock {
   predicted?: Outcome;
   /** Why the model abstained, when abstained is true. */
   abstain_reason?: string;
+  /** Authoritative sample size behind the odds (may exceed the shown cases). */
+  sample_size?: number;
+  /** True when the probabilities come from a calibrated model. */
+  calibrated?: boolean;
+  /** Where the odds come from: a model, similar-case frequencies, or none. */
+  basis?: "model" | "similar_cases" | "none";
 }
 
 /**
@@ -61,10 +68,11 @@ export interface SimilarCase {
   case_id: string;
   /** Anonymised problem snippet from the ORA record. */
   snippet: string;
-  category: DeviceCategory;
-  country: string;
-  year: number;
-  outcome: Outcome;
+  category?: DeviceCategory | string;
+  /** Optional — the API may omit country/year/outcome on a case. */
+  country?: string;
+  year?: number;
+  outcome?: Outcome;
   /** Cosine similarity to the query, 0..1. */
   similarity: number;
   /** Present on end-of-life cases. */
@@ -89,7 +97,9 @@ export interface NextStep {
 
 export interface HelpLink {
   name: string;
-  url: string;
+  /** Optional — the API returns help as plain text; a row without a url is
+   *  rendered as text rather than a link. */
+  url?: string;
   kind?: "repair_cafe" | "listing" | "guide";
 }
 
@@ -116,8 +126,14 @@ export interface DiagnosisReport {
   /** Marks fixture/sample data so the UI can label it; absent on real reports. */
   is_fixture?: boolean;
   mode: ReportMode;
-  category: DeviceCategory;
+  category: DeviceCategory | string;
   category_label: string;
+  /** Short prose headline (from the LLM or template). */
+  headline?: string;
+  /** Longer prose explanation (from the LLM or template). */
+  summary?: string;
+  /** Guidance-not-inspection disclaimer from the API. */
+  disclaimer?: string;
   safety: SafetyBlock;
   outcome: OutcomeBlock;
   stats: ReportStats;

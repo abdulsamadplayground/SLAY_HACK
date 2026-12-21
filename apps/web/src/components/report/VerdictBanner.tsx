@@ -46,7 +46,9 @@ export default function VerdictBanner({ safety }: { safety: SafetyBlock }) {
             <p className="text-sm text-ink">{t.blurb}</p>
           </div>
         </div>
-        <p className="mt-3 text-sm text-ink">{safety.reason}</p>
+        {safety.reason && (
+          <p className="mt-3 text-sm text-ink">{safety.reason}</p>
+        )}
         {(safety.rule_id || safety.escalated) && (
           <p className="mt-2 text-xs text-muted">
             {safety.rule_id && <>Safety rule: {safety.rule_id}</>}
