@@ -237,3 +237,74 @@ def test_provider_activates_on_env_key(monkeypatch) -> None:
     assert cfg.base_url == "https://example.test/v1"
     assert cfg.model == "some-model"
     assert LLMProvider().enabled is True
+
+
+# --- real generate() over STUBBED httpx (no network, dummy key) --------------
+def _stub_httpx_post(monkeypatch, *, content: str | None = None, raises: Exception | None = None):
+    """Patch ``httpx.post`` in the provider module so generate() runs its real
+    request/parse path with no network. ``content`` becomes the assistant
+    message body; ``raises`` makes the call fail instead."""
+    from fixfirst.explain import provider as prov
+
+    class _Resp:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {"choices": [{"message": {"content": content}}]}
+
+    def _post(*_a, **_k):
+        if raises is not None:
+            raise raises
+        return _Resp()
+
+    monkeypatch.setattr(prov.httpx, "post", _post)
+
+
+def test_llm_path_over_stubbed_httpx_with_dummy_key(stub_ml, monkeypatch) -> None:
+    # A real LLMProvider + dummy key; httpx stubbed to return valid JSON that
+    # smuggles a bogus number and a non-whitelisted case id. The report must be
+    # mode=="llm" yet keep code-injected numbers and only whitelisted ids.
+    payload = json.dumps({
+        "headline": "Likely a cleanable blockage",
+        "summary": "Many similar cases were fixed with a simple clean.",
+        "causes": [{"text": "Clogged filter", "supporting_case_ids": ["c2", "not-real"]}],
+        "recommended_action_ids": ["vac_clean_filters"],
+    })
+    _stub_httpx_post(monkeypatch, content=payload)
+    provider = LLMProvider(LLMConfig(api_key="sk-dummy", model="stub-model"))
+    report = run_diagnosis(
+        IntakeRequest(category="vacuum_cleaner", text="no suction"),
+        provider=provider,
+    )
+    assert report.mode == "llm"
+    # numbers injected by code from the (stubbed) model, not the LLM prose
+    assert report.outcome.probabilities == {"fixed": 0.7, "repairable": 0.2, "end_of_life": 0.1}
+    # unknown case-id citation dropped; whitelisted one kept
+    assert report.candidate_causes[0].supporting_case_ids == ["c2"]
+    assert any(s.action_id == "vac_clean_filters" for s in report.safe_steps)
+    assert "not-real" not in json.dumps(report.model_dump())
+
+
+def test_llm_httpx_error_falls_back_to_template(stub_ml, monkeypatch) -> None:
+    import httpx
+
+    _stub_httpx_post(monkeypatch, raises=httpx.ConnectError("no network"))
+    provider = LLMProvider(LLMConfig(api_key="sk-dummy"))
+    report = run_diagnosis(
+        IntakeRequest(category="vacuum_cleaner", text="no suction"),
+        provider=provider,
+    )
+    assert report.mode == "template"
+    _assert_report_invariants(report)
+
+
+def test_llm_malformed_http_body_falls_back_to_template(stub_ml, monkeypatch) -> None:
+    _stub_httpx_post(monkeypatch, content="{ not valid json ]")
+    provider = LLMProvider(LLMConfig(api_key="sk-dummy"))
+    report = run_diagnosis(
+        IntakeRequest(category="vacuum_cleaner", text="no suction"),
+        provider=provider,
+    )
+    assert report.mode == "template"
+    _assert_report_invariants(report)
