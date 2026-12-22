@@ -102,6 +102,38 @@ class HelpResource(BaseModel):
     note: str = ""
 
 
+# --- live "repair shops near me" lookup (additive; NOT part of the pipeline) --
+# Powered by OpenStreetMap via the separate GET /api/nearby endpoint. The core
+# diagnosis never depends on these — they degrade to the static HelpResource
+# links above when the network or OSM is unavailable.
+class NearbyShop(BaseModel):
+    """A single repair place from OpenStreetMap (via Overpass)."""
+
+    name: str
+    kind: str = ""  # human-readable tag label, e.g. "Electronics repair"
+    distance_km: float
+    address: str = ""
+    osm_url: str
+    lat: float
+    lon: float
+
+
+class NearbyResult(BaseModel):
+    """Result of a GET /api/nearby lookup. Always valid, never raised past the
+    endpoint: a failure returns an empty ``shops`` list with a non-"ok" status."""
+
+    postcode: str  # echo of the query (as received)
+    category: str  # echo of the query
+    shops: list[NearbyShop] = Field(default_factory=list)
+    source: Literal["openstreetmap"] = "openstreetmap"
+    attribution: str = (
+        "Shop data © OpenStreetMap contributors, licensed under the ODbL "
+        "(openstreetmap.org/copyright). Geocoding via Nominatim."
+    )
+    status: Literal["ok", "no_results", "geocode_failed", "lookup_failed"] = "ok"
+    note: str = ""
+
+
 # --- evidence (what the user supplied; findings are unverified) ---------------
 class PhotoEvidence(BaseModel):
     label: str = "photo"
