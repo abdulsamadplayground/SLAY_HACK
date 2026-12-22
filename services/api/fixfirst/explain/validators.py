@@ -16,12 +16,18 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 
 from pydantic import ValidationError
 
 from fixfirst.schema import LLMCause, LLMDraft
 
 logger = logging.getLogger("fixfirst.explain.validators")
+
+# Numbers (probabilities, counts, percentages) are injected by code, never by the
+# LLM. Any digit or percent sign in LLM-authored prose means the draft broke that
+# contract — reject it so the pipeline falls back to the template.
+_NUMERIC_RE = re.compile(r"[0-9%]")
 
 
 def parse_and_validate(
@@ -43,6 +49,14 @@ def parse_and_validate(
     except ValidationError as exc:
         logger.info("LLM draft failed schema: %s", exc)
         return None
+
+    # Numbers are injected by code, never by the LLM (non-negotiable). Reject any
+    # draft whose LLM-authored prose (headline, summary, cause text) contains a
+    # digit or percent sign; the caller retries once then uses the template.
+    for field in (draft.headline, draft.summary, *(c.text for c in draft.causes)):
+        if field and _NUMERIC_RE.search(field):
+            logger.info("LLM draft prose contains a number; rejecting for template fallback")
+            return None
 
     # Hard stop: no steps may be recommended.
     if not allow_steps and draft.recommended_action_ids:

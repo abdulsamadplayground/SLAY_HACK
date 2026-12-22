@@ -102,10 +102,10 @@ def stub_ml(monkeypatch):
 
 
 def test_llm_path_uses_code_numbers_not_llm(stub_ml) -> None:
-    # LLM tries to smuggle in bogus numbers in prose + cite a valid case + a step
+    # Number-free LLM prose + a valid case cite (plus one bogus) + a step.
     payload = json.dumps({
         "headline": "Likely a cleanable blockage",
-        "summary": "Similar cases suggest a 999% chance of success and 5000 repairs.",
+        "summary": "Similar cases point to a blocked filter you can often clear yourself.",
         "causes": [{"text": "Clogged filter", "supporting_case_ids": ["c2", "not-real"]}],
         "recommended_action_ids": ["vac_clean_filters"],
     })
@@ -123,6 +123,25 @@ def test_llm_path_uses_code_numbers_not_llm(stub_ml) -> None:
     # recommended action id resolved to curated step text
     assert any(s.action_id == "vac_clean_filters" for s in report.safe_steps)
     assert report.provenance.model_version == "m-test"
+
+
+def test_llm_numbers_in_prose_fall_back_to_template(stub_ml) -> None:
+    # The validator rejects any LLM prose carrying a digit/percent, so a draft
+    # that smuggles numbers never reaches the report: the pipeline uses template
+    # mode and no bogus figure can leak in.
+    payload = json.dumps({
+        "headline": "Likely a cleanable blockage",
+        "summary": "Similar cases suggest a 999% chance of success and 5000 repairs.",
+        "causes": [{"text": "Clogged filter", "supporting_case_ids": ["c2"]}],
+        "recommended_action_ids": ["vac_clean_filters"],
+    })
+    report = run_diagnosis(
+        IntakeRequest(category="vacuum_cleaner", text="no suction"),
+        provider=_FakeProvider(payload),
+    )
+    assert report.mode == "template"
+    blob = json.dumps(report.model_dump())
+    assert "999" not in blob and "5000" not in blob
 
 
 def test_llm_invalid_json_falls_back_to_template(stub_ml) -> None:
