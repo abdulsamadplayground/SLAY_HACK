@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 Category = str  # validated against the safe-action library at runtime
 Outcome = Literal["fixed", "repairable", "end_of_life"]
@@ -33,7 +33,12 @@ class IntakeRequest(BaseModel):
 
 # --- the ONLY thing the LLM is allowed to produce ----------------------------
 class LLMCause(BaseModel):
-    text: str = Field(max_length=400)
+    # Accept the field under "text" (our canonical name) or "description" — some
+    # OpenAI-compatible models name it the latter. populate_by_name keeps our own
+    # code/tests constructing with text= working.
+    model_config = ConfigDict(populate_by_name=True)
+
+    text: str = Field(max_length=400, validation_alias=AliasChoices("text", "description"))
     supporting_case_ids: list[str] = Field(default_factory=list)
 
 

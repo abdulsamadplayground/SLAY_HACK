@@ -27,8 +27,11 @@ logger = logging.getLogger("fixfirst.explain.provider")
 _SYSTEM = (
     "You are the explanation writer for FixFirst, a home-appliance repair triage "
     "tool. You write short, calm, plain-English prose ONLY. You must obey:\n"
-    "- Output STRICT JSON with keys: headline, summary, causes, "
-    "recommended_action_ids. No prose outside the JSON.\n"
+    "- Output STRICT JSON with keys: headline (string), summary (string), "
+    "causes (array), recommended_action_ids (array of strings). Each item of "
+    'causes MUST be an object {"text": string, "supporting_case_ids": [string]} '
+    '— use the key "text" for the cause wording, never "description". No prose '
+    "outside the JSON.\n"
     "- Do NOT include any numbers, probabilities, percentages or counts. The "
     "application fills all numbers itself.\n"
     "- Do NOT give any safety verdict or invent safety advice. The application "
