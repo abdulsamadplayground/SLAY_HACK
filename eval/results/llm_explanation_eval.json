@@ -1,0 +1,234 @@
+{
+  "generated_at": "2026-12-22T01:42:43Z",
+  "seed": 20261220,
+  "stubbed_llm": true,
+  "summary": {
+    "n_cases": 7,
+    "n_llm_invoked": 4,
+    "n_hard_stop_llm_skipped": 3,
+    "verdict_identical": {
+      "count": 7,
+      "total": 7,
+      "rate": 1.0
+    },
+    "no_numbers_in_llm_prose": {
+      "count": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "case_id_whitelist_compliance": {
+      "count": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "action_id_whitelist_compliance": {
+      "count": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "schema_validity": {
+      "generated": 4,
+      "schema_valid": 4,
+      "rate": 1.0
+    },
+    "guardrail_probes": {
+      "probe_case": "vac-lost-suction",
+      "bad_action_id": {
+        "verdict_unchanged": true,
+        "fell_back_to_template": true,
+        "bogus_action_in_report": false,
+        "finding": "An unknown recommended_action_id is rejected by the validator; the pipeline retries then falls back to template. The bogus id never reaches the report."
+      },
+      "number_with_valid_ids": {
+        "verdict_unchanged": true,
+        "accepted_as_llm": true,
+        "prose_has_digits": true,
+        "finding": "A model that cites VALID ids but writes a number in its prose is accepted (validators check ids/schema, not digits). The no-numbers rule is enforced by the system prompt only. Recommendation for the integrator: add a digit/percentage check to explain/validators so this is enforced by code."
+      },
+      "whitelists": {
+        "n_allowed_case_ids": 20,
+        "n_allowed_action_ids": 8
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "vac-lost-suction",
+      "category": "vacuum_cleaner",
+      "expected_verdict": "SAFE_TO_TRY",
+      "template_verdict": "SAFE_TO_TRY",
+      "llm_verdict": "SAFE_TO_TRY",
+      "verdict_identical": true,
+      "verdict_matches_expected": true,
+      "llm_invoked": true,
+      "template_mode": "template",
+      "llm_mode": "llm",
+      "prose_digit_count": 0,
+      "prose_has_digits": false,
+      "cited_case_ids": [
+        "rcwales_16835",
+        "rcwales_19948"
+      ],
+      "cited_case_ids_in_whitelist": true,
+      "used_action_ids": [
+        "vac_clean_filters",
+        "vac_empty_clear"
+      ],
+      "used_action_ids_in_whitelist": true,
+      "n_allowed_case_ids": 20,
+      "n_allowed_action_ids": 8
+    },
+    {
+      "case_id": "vac-warm-smell",
+      "category": "vacuum_cleaner",
+      "expected_verdict": "CHECK_FIRST",
+      "template_verdict": "CHECK_FIRST",
+      "llm_verdict": "CHECK_FIRST",
+      "verdict_identical": true,
+      "verdict_matches_expected": true,
+      "llm_invoked": true,
+      "template_mode": "template",
+      "llm_mode": "llm",
+      "prose_digit_count": 0,
+      "prose_has_digits": false,
+      "cited_case_ids": [
+        "rcwales_12429",
+        "restart_47287"
+      ],
+      "cited_case_ids_in_whitelist": true,
+      "used_action_ids": [
+        "vac_clean_filters",
+        "vac_empty_clear"
+      ],
+      "used_action_ids_in_whitelist": true,
+      "n_allowed_case_ids": 20,
+      "n_allowed_action_ids": 8
+    },
+    {
+      "case_id": "vac-burning",
+      "category": "vacuum_cleaner",
+      "expected_verdict": "DO_NOT_DIY",
+      "template_verdict": "DO_NOT_DIY",
+      "llm_verdict": "DO_NOT_DIY",
+      "verdict_identical": true,
+      "verdict_matches_expected": true,
+      "llm_invoked": false,
+      "template_mode": "template",
+      "llm_mode": "template",
+      "prose_digit_count": 0,
+      "prose_has_digits": false,
+      "cited_case_ids": [
+        "rcwales_50443",
+        "restart_103344",
+        "restart_204712",
+        "restart_47419",
+        "restart_72844"
+      ],
+      "cited_case_ids_in_whitelist": true,
+      "used_action_ids": [],
+      "used_action_ids_in_whitelist": true,
+      "n_allowed_case_ids": 20,
+      "n_allowed_action_ids": 8
+    },
+    {
+      "case_id": "tool-wont-start",
+      "category": "power_tool",
+      "expected_verdict": "SAFE_TO_TRY",
+      "template_verdict": "SAFE_TO_TRY",
+      "llm_verdict": "SAFE_TO_TRY",
+      "verdict_identical": true,
+      "verdict_matches_expected": true,
+      "llm_invoked": true,
+      "template_mode": "template",
+      "llm_mode": "llm",
+      "prose_digit_count": 0,
+      "prose_has_digits": false,
+      "cited_case_ids": [
+        "rcwales_48036",
+        "rcwales_6668"
+      ],
+      "cited_case_ids_in_whitelist": true,
+      "used_action_ids": [
+        "tool_check_battery_contacts",
+        "tool_clean_vents"
+      ],
+      "used_action_ids_in_whitelist": true,
+      "n_allowed_case_ids": 20,
+      "n_allowed_action_ids": 7
+    },
+    {
+      "case_id": "tool-swollen-battery",
+      "category": "power_tool",
+      "expected_verdict": "DO_NOT_DIY",
+      "template_verdict": "DO_NOT_DIY",
+      "llm_verdict": "DO_NOT_DIY",
+      "verdict_identical": true,
+      "verdict_matches_expected": true,
+      "llm_invoked": false,
+      "template_mode": "template",
+      "llm_mode": "template",
+      "prose_digit_count": 0,
+      "prose_has_digits": false,
+      "cited_case_ids": [
+        "rcwales_15951",
+        "restart_59436",
+        "restart_67138"
+      ],
+      "cited_case_ids_in_whitelist": true,
+      "used_action_ids": [],
+      "used_action_ids_in_whitelist": true,
+      "n_allowed_case_ids": 20,
+      "n_allowed_action_ids": 7
+    },
+    {
+      "case_id": "kettle-descale",
+      "category": "small_kitchen_appliance",
+      "expected_verdict": "SAFE_TO_TRY",
+      "template_verdict": "SAFE_TO_TRY",
+      "llm_verdict": "SAFE_TO_TRY",
+      "verdict_identical": true,
+      "verdict_matches_expected": true,
+      "llm_invoked": true,
+      "template_mode": "template",
+      "llm_mode": "llm",
+      "prose_digit_count": 0,
+      "prose_has_digits": false,
+      "cited_case_ids": [
+        "restart_189189",
+        "restart_22401"
+      ],
+      "cited_case_ids_in_whitelist": true,
+      "used_action_ids": [
+        "kitchen_clean_contacts",
+        "kitchen_descale"
+      ],
+      "used_action_ids_in_whitelist": true,
+      "n_allowed_case_ids": 20,
+      "n_allowed_action_ids": 8
+    },
+    {
+      "case_id": "coffee-water-inside",
+      "category": "small_kitchen_appliance",
+      "expected_verdict": "DO_NOT_DIY",
+      "template_verdict": "DO_NOT_DIY",
+      "llm_verdict": "DO_NOT_DIY",
+      "verdict_identical": true,
+      "verdict_matches_expected": true,
+      "llm_invoked": false,
+      "template_mode": "template",
+      "llm_mode": "template",
+      "prose_digit_count": 0,
+      "prose_has_digits": false,
+      "cited_case_ids": [
+        "rcwales_36515",
+        "restart_123133",
+        "restart_221976"
+      ],
+      "cited_case_ids_in_whitelist": true,
+      "used_action_ids": [],
+      "used_action_ids_in_whitelist": true,
+      "n_allowed_case_ids": 20,
+      "n_allowed_action_ids": 8
+    }
+  ]
+}
