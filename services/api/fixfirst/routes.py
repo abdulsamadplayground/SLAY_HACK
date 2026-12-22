@@ -18,8 +18,9 @@ from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from fixfirst import media_adapter
 from fixfirst.demo_mode import DEMO_CASES, demo_ids
+from fixfirst.nearby import find_nearby_shops
 from fixfirst.pipeline import run_diagnosis
-from fixfirst.schema import DiagnosisReport, IntakeRequest
+from fixfirst.schema import DiagnosisReport, IntakeRequest, NearbyResult
 from fixfirst.uploads import (
     MAX_AUDIO_CLIPS,
     MAX_IMAGES,
@@ -114,6 +115,26 @@ async def _handle_multipart(request: Request) -> DiagnosisReport:
         return run_diagnosis(intake, media=media)
     finally:
         stored.cleanup()
+
+
+_POSTCODE_MAX = 32
+_CATEGORY_MAX = 64
+
+
+@router.get("/nearby", response_model=NearbyResult)
+def nearby(postcode: str = "", category: str = "") -> NearbyResult:
+    """Live "repair shops near me" lookup over OpenStreetMap (additive).
+
+    Deliberately kept OUT of ``POST /cases`` so the deterministic diagnosis never
+    blocks on the network. Always returns HTTP 200 with a valid ``NearbyResult``:
+    an empty/garbage postcode or any network failure degrades gracefully to a
+    non-"ok" status with an empty shop list (the static help links remain the
+    fallback in the UI).
+    """
+    # Bound the inputs defensively; the lookup itself never raises.
+    pc = postcode[:_POSTCODE_MAX]
+    cat = category[:_CATEGORY_MAX]
+    return find_nearby_shops(pc, cat)
 
 
 @router.get("/demo")

@@ -99,7 +99,7 @@ export default function DiagnosisReport({
   const steps = !isHardStop && (
     <NextSteps steps={report.next_steps} verdict={report.safety.verdict} />
   );
-  const help = <HelpSection help={report.help} />;
+  const help = <HelpSection help={report.help} category={report.category} />;
   const limitations = <Limitations items={report.limitations} />;
   const attribution = (
     <section className="border-t border-line pt-3 text-xs text-muted">

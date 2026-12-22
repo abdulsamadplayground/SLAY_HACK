@@ -103,6 +103,29 @@ export interface HelpLink {
   kind?: "repair_cafe" | "listing" | "guide";
 }
 
+/** A single repair place returned by GET /api/nearby (OpenStreetMap data). */
+export interface NearbyShop {
+  name: string;
+  kind?: string;
+  distance_km: number;
+  address?: string;
+  osm_url: string;
+  lat: number;
+  lon: number;
+}
+
+/** Result of the live "repair shops near me" lookup. Additive — the core report
+ *  never depends on it; a non-"ok" status degrades to the static help links. */
+export interface NearbyResult {
+  postcode: string;
+  category: string;
+  shops: NearbyShop[];
+  source: "openstreetmap";
+  attribution: string;
+  status: "ok" | "no_results" | "geocode_failed" | "lookup_failed";
+  note?: string;
+}
+
 export interface PhotoFinding {
   label: string;
   note: string;

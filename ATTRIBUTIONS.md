@@ -5,7 +5,7 @@ Every model, dataset, map source and 3D/font/audio asset used by FixFirst must h
 | Asset / model / dataset | Version or revision | Source URL | Licence | How used | Status |
 |---|---|---|---|---|---|
 | Open Repair Alliance data | v0.3, aggregate 202607 (eee) | https://github.com/openrepair/data | CC BY-SA 4.0 | core data bank: similar-case retrieval + outcome-prediction training/eval | **adopted** |
-| OpenStreetMap / Overpass / Nominatim | live service | https://www.openstreetmap.org | ODbL (data) | nearby repair-business listings (Should) | planned |
+| OpenStreetMap / Overpass / Nominatim | live service (keyless, free) | https://www.openstreetmap.org/copyright | ODbL (data) | live "repair shops near me" lookup (`GET /api/nearby`): Nominatim geocodes the postcode (one cached call/request, descriptive User-Agent per its [usage policy](https://operations.osmfoundation.org/policies/nominatim/), no autocomplete/bulk); Overpass returns nearby repair places. Additive only — core diagnosis never depends on it. UI credits "© OpenStreetMap contributors, ODbL". | **adopted** |
 | sentence-transformers/all-MiniLM-L6-v2 | revision pinned at adoption | https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 | Apache-2.0 | sentence embeddings for similar-case retrieval (S2, production) | **adopted** |
 | _(candidate)_ paraphrase-multilingual-MiniLM-L12-v2 | revision pinned at adoption | https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | Apache-2.0 | multilingual embeddings | not adopted (English-only MVP → replaced by all-MiniLM-L6-v2) |
 | _(candidate)_ multilingual-e5-small | revision pinned at adoption | https://huggingface.co/intfloat/multilingual-e5-small | MIT (VERIFY on card) | alternative embeddings | candidate |

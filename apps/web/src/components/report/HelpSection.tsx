@@ -1,15 +1,26 @@
 import type { HelpLink } from "../../types/report.ts";
+import NearbyShops from "./NearbyShops.tsx";
 import Section from "./Section.tsx";
 
-/** Real-world help: repair-café links and guides. Degrades when absent. */
-export default function HelpSection({ help }: { help?: HelpLink[] }) {
-  if (!help || help.length === 0) return null;
+/** Real-world help: repair-café links and guides, plus a live OpenStreetMap
+ *  "shops near you" lookup. Degrades when absent — the static links stay even
+ *  if the live lookup is unreachable. */
+export default function HelpSection({
+  help,
+  category,
+}: {
+  help?: HelpLink[];
+  category?: string;
+}) {
+  const hasLinks = help && help.length > 0;
+  if (!hasLinks && !category) return null;
 
   return (
     <Section
       title="Where to get help"
       subtitle="Real-world options if you'd rather not do this yourself."
     >
+      {hasLinks && (
       <ul className="space-y-2">
         {help.map((h, i) =>
           h.url ? (
@@ -36,6 +47,8 @@ export default function HelpSection({ help }: { help?: HelpLink[] }) {
           ),
         )}
       </ul>
+      )}
+      {category && <NearbyShops category={category} />}
     </Section>
   );
 }
