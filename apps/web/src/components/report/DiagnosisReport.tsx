@@ -10,6 +10,7 @@ import WhatWeNoticed from "./WhatWeNoticed.tsx";
 import NextSteps from "./NextSteps.tsx";
 import HelpSection from "./HelpSection.tsx";
 import Limitations from "./Limitations.tsx";
+import ExplanationModeBadge from "./ExplanationModeBadge.tsx";
 import Pill from "../ui/Pill.tsx";
 import Button from "../ui/Button.tsx";
 
@@ -77,8 +78,9 @@ export default function DiagnosisReport({
 
   const verdict = <VerdictBanner safety={report.safety} />;
   const odds = <OutcomeOdds outcome={report.outcome} stats={report.stats} />;
-  const prose = (report.headline || report.summary) && (
-    <section className="space-y-1">
+  const prose = (
+    <section className="space-y-2">
+      <ExplanationModeBadge mode={report.mode} />
       {report.headline && (
         <h2 className="text-base font-bold">{report.headline}</h2>
       )}
