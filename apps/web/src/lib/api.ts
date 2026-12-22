@@ -3,6 +3,7 @@
 // absent — the app must stay usable in template/offline mode.
 
 import type { ApiDiagnosisReport, IntakeRequest } from "../types/apiReport.ts";
+import type { NearbyResult } from "../types/report.ts";
 import type { IntakeSubmission } from "./intakeLimits.ts";
 
 export interface HealthStatus {
@@ -83,6 +84,31 @@ export async function postCase(
     networkError(e);
   }
   return readReport(res);
+}
+
+/**
+ * Live "repair shops near me" lookup (GET /api/nearby). Additive and lazy —
+ * called only after the user types a postcode, never during a diagnosis. The
+ * backend always answers 200 with a valid NearbyResult (failures carry a non-"ok"
+ * status), so a reachable API needs no try/catch here; a *network* failure
+ * (API down) throws an ApiError so the UI can fall back to the static links.
+ */
+export async function fetchNearby(
+  postcode: string,
+  category: string,
+  signal?: AbortSignal,
+): Promise<NearbyResult> {
+  const qs = new URLSearchParams({ postcode, category });
+  let res: Response;
+  try {
+    res = await fetch(`/api/nearby?${qs.toString()}`, { signal });
+  } catch (e) {
+    networkError(e);
+  }
+  if (!res.ok) {
+    throw new ApiError(friendlyError(res.status), res.status);
+  }
+  return (await res.json()) as NearbyResult;
 }
 
 /**
