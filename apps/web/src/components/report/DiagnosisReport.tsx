@@ -10,6 +10,7 @@ import WhatWeNoticed from "./WhatWeNoticed.tsx";
 import NextSteps from "./NextSteps.tsx";
 import HelpSection from "./HelpSection.tsx";
 import Limitations from "./Limitations.tsx";
+import GuidedRepairEntry from "../repair/GuidedRepairEntry.tsx";
 import ExplanationModeBadge from "./ExplanationModeBadge.tsx";
 import Pill from "../ui/Pill.tsx";
 import Button from "../ui/Button.tsx";
@@ -99,6 +100,11 @@ export default function DiagnosisReport({
   const steps = !isHardStop && (
     <NextSteps steps={report.next_steps} verdict={report.safety.verdict} />
   );
+  // Guided repair: offered whenever DIY is permitted; the entry itself gates on
+  // the verdict (restricted for CHECK_FIRST) and the server re-checks eligibility.
+  const guidedRepair = !isHardStop && (report.next_steps?.length ?? 0) > 0 && (
+    <GuidedRepairEntry report={report} />
+  );
   const help = <HelpSection help={report.help} category={report.category} />;
   const limitations = <Limitations items={report.limitations} />;
   const attribution = (
@@ -132,6 +138,7 @@ export default function DiagnosisReport({
         {causes}
         {explorer}
         {steps}
+        {guidedRepair}
         {help}
         {limitations}
         {attribution}
@@ -156,6 +163,7 @@ export default function DiagnosisReport({
           {causes}
           {explorer}
           {steps}
+          {guidedRepair}
           {help}
           {limitations}
         </div>

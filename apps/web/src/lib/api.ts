@@ -3,7 +3,13 @@
 // absent — the app must stay usable in template/offline mode.
 
 import type { ApiDiagnosisReport, IntakeRequest } from "../types/apiReport.ts";
-import type { NearbyResult } from "../types/report.ts";
+import type {
+  AgentTurn,
+  NearbyResult,
+  RepairEventType,
+  RepairSession,
+  RepairSummary,
+} from "../types/report.ts";
 import type { IntakeSubmission } from "./intakeLimits.ts";
 
 export interface HealthStatus {
@@ -109,6 +115,134 @@ export async function fetchNearby(
     throw new ApiError(friendlyError(res.status), res.status);
   }
   return (await res.json()) as NearbyResult;
+}
+
+// --- S13 Live Guided Repair ---------------------------------------------------
+// Additive session API. The backend state machine is authoritative; these calls
+// only start a session, read it, send validated events, request an agent turn
+// (optionally with a camera frame), and fetch the summary. A DO_NOT_DIY case is
+// refused server-side (403), surfaced here as an ApiError.
+
+async function readJson<T>(res: Response): Promise<T> {
+  if (!res.ok) throw new ApiError(friendlyError(res.status), res.status);
+  return (await res.json()) as T;
+}
+
+/** Start a guided-repair session from a report the client already holds, or a
+ *  demo case id. Server re-checks eligibility (403 on DO_NOT_DIY). */
+export async function createRepairSession(
+  body: { case_id?: string; postcode?: string; report?: unknown },
+  signal?: AbortSignal,
+): Promise<RepairSession> {
+  let res: Response;
+  try {
+    res = await fetch("/api/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (e) {
+    networkError(e);
+  }
+  return readJson<RepairSession>(res);
+}
+
+export async function getRepairSession(
+  id: string,
+  signal?: AbortSignal,
+): Promise<RepairSession> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/sessions/${id}`, { signal });
+  } catch (e) {
+    networkError(e);
+  }
+  return readJson<RepairSession>(res);
+}
+
+/** Send one validated transition event. A disallowed transition returns 409. */
+export async function advanceRepairSession(
+  id: string,
+  event: RepairEventType,
+  signal?: AbortSignal,
+): Promise<RepairSession> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/sessions/${id}/advance`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event }),
+      signal,
+    });
+  } catch (e) {
+    networkError(e);
+  }
+  return readJson<RepairSession>(res);
+}
+
+/** Request one agent turn. An optional frame (a Blob/File from the camera or a
+ *  chosen sample image) is sent as multipart and EXIF-stripped server-side. */
+export async function repairTurn(
+  id: string,
+  opts: { userMessage?: string; frame?: Blob | null },
+  signal?: AbortSignal,
+): Promise<AgentTurn> {
+  let res: Response;
+  try {
+    if (opts.frame) {
+      const fd = new FormData();
+      fd.append("user_message", opts.userMessage ?? "");
+      fd.append("frame", opts.frame, "frame.jpg");
+      res = await fetch(`/api/sessions/${id}/turn`, {
+        method: "POST",
+        body: fd,
+        signal,
+      });
+    } else {
+      res = await fetch(`/api/sessions/${id}/turn`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_message: opts.userMessage ?? "" }),
+        signal,
+      });
+    }
+  } catch (e) {
+    networkError(e);
+  }
+  return readJson<AgentTurn>(res);
+}
+
+export async function completeRepairSession(
+  id: string,
+  outcomeReportedByUser: boolean,
+  signal?: AbortSignal,
+): Promise<RepairSummary> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/sessions/${id}/complete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ outcome_reported_by_user: outcomeReportedByUser }),
+      signal,
+    });
+  } catch (e) {
+    networkError(e);
+  }
+  return readJson<RepairSummary>(res);
+}
+
+export async function getRepairSummary(
+  id: string,
+  signal?: AbortSignal,
+): Promise<RepairSummary> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/sessions/${id}/summary`, { signal });
+  } catch (e) {
+    networkError(e);
+  }
+  return readJson<RepairSummary>(res);
 }
 
 /**
