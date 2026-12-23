@@ -174,6 +174,124 @@ export interface DiagnosisReport {
   };
 }
 
+// --- S13 Live Guided Repair ---------------------------------------------------
+// Mirrors services/api/fixfirst/repair/models.py. The backend state machine is
+// authoritative; the UI only renders state and sends validated events/turns.
+export type RepairState =
+  | "CREATED"
+  | "SAFETY_CHECK"
+  | "DEVICE_IDENTIFICATION"
+  | "READY"
+  | "INSTRUCTION_ACTIVE"
+  | "WAITING_FOR_USER"
+  | "VISUAL_VERIFICATION"
+  | "CLARIFICATION_REQUIRED"
+  | "STEP_COMPLETED"
+  | "ESCALATED"
+  | "PAUSED"
+  | "ABANDONED"
+  | "COMPLETED";
+
+export type RepairEventType =
+  | "ACKNOWLEDGE_SAFETY"
+  | "CONFIRM_SAFETY"
+  | "CONFIRM_DEVICE"
+  | "START_STEP"
+  | "AWAIT_USER"
+  | "SUBMIT_RESULT"
+  | "VERIFY_CONFIRMED"
+  | "REQUEST_CLARIFICATION"
+  | "RETRY_VERIFICATION"
+  | "STEP_DONE"
+  | "COMPLETE"
+  | "ESCALATE"
+  | "PAUSE"
+  | "RESUME"
+  | "ABANDON";
+
+export type StepStatus =
+  | "pending"
+  | "active"
+  | "awaiting_user"
+  | "verifying"
+  | "completed"
+  | "skipped";
+
+export type VerificationResult =
+  | "confirmed"
+  | "uncertain"
+  | "failed"
+  | "not_applicable";
+
+export interface RepairStep {
+  id: string;
+  repair_session_id: string;
+  action_id: string;
+  instruction: string;
+  preconditions: string[];
+  expected_observation: string;
+  stop_conditions: string[];
+  status: StepStatus;
+  verification_result: VerificationResult;
+  user_confirmation: boolean;
+}
+
+export interface RepairSession {
+  id: string;
+  case_id: string;
+  status: RepairState;
+  safety_verdict: Verdict;
+  category: string;
+  postcode: string;
+  repair_plan: RepairStep[];
+  current_step_index: number | null;
+  current_step_id: string | null;
+  session_mode: "scripted" | "live";
+  provider: string;
+  outcome_reported_by_user: boolean | null;
+  completion_status: string;
+  nearby_shops: NearbyResult | null;
+}
+
+export interface AgentTurn {
+  intent:
+    | "instruction"
+    | "clarification"
+    | "verification"
+    | "pause"
+    | "escalation"
+    | "completion";
+  message: string;
+  requested_view: string | null;
+  proposed_action_id: string | null;
+  verification_status: VerificationResult;
+  reasoning_summary: string;
+  safety_flag: boolean;
+  source: "scripted" | "live";
+}
+
+export interface RepairSummary {
+  session_id: string;
+  status: RepairState;
+  completion_status: string;
+  safety_verdict: Verdict;
+  session_mode: string;
+  steps_total: number;
+  steps_attempted: number;
+  steps_completed: number;
+  steps_unresolved: number;
+  outcome_reported_by_user: boolean | null;
+  ai_verified_steps: number;
+  steps: {
+    action_id: string;
+    status: StepStatus;
+    user_confirmation: boolean;
+    verification_result: VerificationResult;
+  }[];
+  nearby_shops: NearbyResult | null;
+  expert_handoff: boolean;
+}
+
 export const OUTCOME_ORDER: Outcome[] = ["fixed", "repairable", "end_of_life"];
 
 export const OUTCOME_LABEL: Record<Outcome, string> = {

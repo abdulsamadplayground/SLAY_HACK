@@ -20,13 +20,23 @@ from fixfirst import media_adapter
 from fixfirst.demo_mode import DEMO_CASES, demo_ids
 from fixfirst.nearby import find_nearby_shops
 from fixfirst.pipeline import run_diagnosis
+from fixfirst.repair.models import AgentTurn, RepairEventType, RepairSession
+from fixfirst.repair.service import (
+    CaseNotFoundError,
+    EligibilityError,
+    get_service,
+)
+from fixfirst.repair.state_machine import InvalidTransition
 from fixfirst.schema import DiagnosisReport, IntakeRequest, NearbyResult
 from fixfirst.uploads import (
     MAX_AUDIO_CLIPS,
+    MAX_IMAGE_BYTES,
     MAX_IMAGES,
     IncomingFile,
     UploadError,
     process_uploads,
+    sniff_image,
+    strip_image_metadata,
 )
 
 logger = logging.getLogger("fixfirst.routes")
@@ -135,6 +145,137 @@ def nearby(postcode: str = "", category: str = "") -> NearbyResult:
     pc = postcode[:_POSTCODE_MAX]
     cat = category[:_CATEGORY_MAX]
     return find_nearby_shops(pc, cat)
+
+
+# --- S13 Live Guided Repair (additive; kept entirely OUT of POST /cases) -----
+_SESSION_TEXT_MAX = 2000
+
+
+@router.post("/sessions", response_model=RepairSession)
+async def create_session(request: Request) -> RepairSession:
+    """Start a guided-repair session from a diagnosis. Eligibility is re-checked
+    server-side from the case's verdict snapshot — DO_NOT_DIY is refused (403).
+
+    Body (JSON): ``{case_id, postcode?, report?}``. ``report`` is the live UI
+    path (the report the client already holds); otherwise ``case_id`` resolves a
+    demo case re-run server-side."""
+    try:
+        body = await request.json()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="invalid JSON body") from exc
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="body must be a JSON object")
+    case_id = str(body.get("case_id") or "").strip()
+    report = body.get("report")
+    if not case_id and report is None:
+        raise HTTPException(status_code=400, detail="case_id or report is required")
+    postcode = str(body.get("postcode") or "")[:_POSTCODE_MAX]
+    try:
+        return get_service().create_session(
+            case_id=case_id or "inline",
+            postcode=postcode,
+            report=report if isinstance(report, dict) else None,
+        )
+    except EligibilityError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except CaseNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=f"unknown case: {exc}") from exc
+
+
+@router.get("/sessions/{session_id}", response_model=RepairSession)
+def get_session(session_id: str) -> RepairSession:
+    session = get_service().get(session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="unknown session")
+    return session
+
+
+@router.post("/sessions/{session_id}/advance", response_model=RepairSession)
+async def advance_session(session_id: str, request: Request) -> RepairSession:
+    try:
+        body = await request.json()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="invalid JSON body") from exc
+    event_raw = str((body or {}).get("event") or "").strip()
+    try:
+        event = RepairEventType(event_raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"unknown event: {event_raw}") from exc
+    try:
+        return get_service().advance(session_id, event)
+    except CaseNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="unknown session") from exc
+    except InvalidTransition as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.post("/sessions/{session_id}/turn", response_model=AgentTurn)
+async def session_turn(session_id: str, request: Request) -> AgentTurn:
+    """Ask the agent for one turn. Accepts optional ``user_message`` and an
+    optional camera frame (an ordinary uploaded image works as "what the camera
+    sees"). The frame is EXIF-stripped with the same code path as diagnosis
+    uploads before it ever reaches the agent."""
+    if get_service().get(session_id) is None:
+        raise HTTPException(status_code=404, detail="unknown session")
+
+    user_message = ""
+    frame_bytes: bytes | None = None
+    frame_mime = "image/jpeg"
+
+    ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if ctype == "multipart/form-data":
+        form = await request.form()
+        user_message = str(form.get("user_message") or "")[:_SESSION_TEXT_MAX]
+        for _key, value in form.multi_items():
+            if isinstance(value, (UploadFile, StarletteUploadFile)):
+                data = await value.read()
+                if not data:
+                    continue
+                if len(data) > MAX_IMAGE_BYTES:
+                    raise HTTPException(status_code=413, detail="frame exceeds the size limit")
+                sniffed = sniff_image(data)
+                if sniffed is None:
+                    raise HTTPException(
+                        status_code=415, detail="frame must be a JPEG or PNG image"
+                    )
+                frame_bytes = strip_image_metadata(data, sniffed)
+                frame_mime = sniffed
+                break
+    else:
+        try:
+            body = await request.json()
+        except Exception:  # noqa: BLE001 - a bodyless turn request is fine
+            body = {}
+        if isinstance(body, dict):
+            user_message = str(body.get("user_message") or "")[:_SESSION_TEXT_MAX]
+
+    return get_service().turn(
+        session_id,
+        user_message=user_message,
+        frame_bytes=frame_bytes,
+        frame_mime=frame_mime,
+    )
+
+
+@router.post("/sessions/{session_id}/complete")
+async def complete_session(session_id: str, request: Request) -> dict:
+    try:
+        body = await request.json()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="invalid JSON body") from exc
+    outcome = bool((body or {}).get("outcome_reported_by_user"))
+    try:
+        return get_service().complete(session_id, outcome_reported_by_user=outcome)
+    except CaseNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="unknown session") from exc
+
+
+@router.get("/sessions/{session_id}/summary")
+def session_summary(session_id: str) -> dict:
+    try:
+        return get_service().summary(session_id)
+    except CaseNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="unknown session") from exc
 
 
 @router.get("/demo")
