@@ -27,7 +27,7 @@ export default function AppFooter() {
               Sample report
             </Link>
             <a
-              href="https://github.com/"
+              href="https://github.com/abdulsamadplayground/SLAY_HACK"
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted hover:text-ink"
