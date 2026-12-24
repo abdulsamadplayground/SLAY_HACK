@@ -1,0 +1,169 @@
+{
+  "privacy": {
+    "source_exif_tags": 5,
+    "sanitised_exif_tags": 0,
+    "stripped": true,
+    "sample_before": {
+      "0x10e": "device label ? strip me",
+      "0x10f": "FixFirstTest",
+      "0x110": "SyntheticCam 1.0",
+      "0x131": "FixFirstGen/1.0"
+    }
+  },
+  "cases": [
+    {
+      "label": "clear photo + healthy hum",
+      "photo": "01_clear_detail.jpg",
+      "audio": "01_normal_hum.wav",
+      "expect": {
+        "verdict": "SAFE_TO_TRY"
+      },
+      "summary": {
+        "verdict": "SAFE_TO_TRY",
+        "mode": "template",
+        "emergency": false,
+        "outcome_basis": "similar_cases",
+        "sample_size": 20,
+        "n_similar": 10,
+        "n_safe_steps": 6,
+        "photo_notes": [
+          "no safety-relevant features detected"
+        ],
+        "audio": null,
+        "safety_rule_ids": []
+      },
+      "ok": true
+    },
+    {
+      "label": "blurry photo + grinding audio",
+      "photo": "02_blurry.jpg",
+      "audio": "02_grinding.wav",
+      "expect": {
+        "verdict_in": [
+          "CHECK_FIRST",
+          "DO_NOT_DIY"
+        ],
+        "audio_flag": "grinding"
+      },
+      "summary": {
+        "verdict": "CHECK_FIRST",
+        "mode": "template",
+        "emergency": false,
+        "outcome_basis": "model",
+        "sample_size": 20,
+        "n_similar": 10,
+        "n_safe_steps": 6,
+        "photo_notes": [
+          "image_blurry"
+        ],
+        "audio": {
+          "descriptor": "",
+          "note": "grinding",
+          "unverified": true
+        },
+        "safety_rule_ids": [
+          "amb_unusual_noise"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "label": "dark photo + buzzing audio",
+      "photo": "03_dark.jpg",
+      "audio": "03_buzzing.wav",
+      "expect": {
+        "verdict_in": [
+          "CHECK_FIRST",
+          "DO_NOT_DIY"
+        ],
+        "audio_flag": "buzzing"
+      },
+      "summary": {
+        "verdict": "CHECK_FIRST",
+        "mode": "template",
+        "emergency": false,
+        "outcome_basis": "model",
+        "sample_size": 20,
+        "n_similar": 10,
+        "n_safe_steps": 6,
+        "photo_notes": [
+          "image_too_dark, image_blurry"
+        ],
+        "audio": {
+          "descriptor": "",
+          "note": "buzzing",
+          "unverified": true
+        },
+        "safety_rule_ids": [
+          "amb_unusual_noise"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "label": "rattling audio only",
+      "photo": null,
+      "audio": "04_rattling.wav",
+      "expect": {
+        "verdict_in": [
+          "CHECK_FIRST",
+          "DO_NOT_DIY"
+        ],
+        "audio_flag": "rattling"
+      },
+      "summary": {
+        "verdict": "CHECK_FIRST",
+        "mode": "template",
+        "emergency": false,
+        "outcome_basis": "model",
+        "sample_size": 20,
+        "n_similar": 10,
+        "n_safe_steps": 6,
+        "photo_notes": [],
+        "audio": {
+          "descriptor": "",
+          "note": "rattling",
+          "unverified": true
+        },
+        "safety_rule_ids": [
+          "amb_unusual_noise"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "label": "silent audio + png label",
+      "photo": "05_label.png",
+      "audio": "05_silent.wav",
+      "expect": {},
+      "summary": {
+        "verdict": "SAFE_TO_TRY",
+        "mode": "template",
+        "emergency": false,
+        "outcome_basis": "model",
+        "sample_size": 20,
+        "n_similar": 10,
+        "n_safe_steps": 6,
+        "photo_notes": [
+          "no safety-relevant features detected"
+        ],
+        "audio": {
+          "descriptor": "",
+          "note": "silent",
+          "unverified": true
+        },
+        "safety_rule_ids": []
+      },
+      "ok": true
+    }
+  ],
+  "escalation": {
+    "verdict": "DO_NOT_DIY",
+    "n_safe_steps": 0,
+    "escalation": [
+      "Scorch or melt marks mean the device has overheated dangerously. Stop using it and have it checked by a qualified professional. Do not attempt any repair."
+    ],
+    "passed": true
+  },
+  "pass": true
+}
