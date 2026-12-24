@@ -1,0 +1,18 @@
+# Render blueprint — FixFirst template-mode API.
+# Deploys the repo's Dockerfile as a free web service. Render injects $PORT
+# (the Dockerfile's CMD binds to it) and polls /api/health for readiness.
+#
+# One-click: https://render.com/deploy?repo=https://github.com/abdulsamadplayground/SLAY_HACK
+services:
+  - type: web
+    name: fixfirst-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Template mode: no LLM key set, so the app serves deterministic reports.
+      - key: FIXFIRST_KB_DIR
+        value: /app/kb
