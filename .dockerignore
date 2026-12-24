@@ -1,0 +1,37 @@
+# Keep the build context tiny: only services/api and kb/ are copied by the
+# Dockerfile. Everything heavy or irrelevant is excluded.
+.git
+.github
+.claude
+.venv
+venv
+node_modules
+
+# ML artefacts and data (not used by the template-mode image)
+weights
+data
+eval
+ml
+
+# Frontend (deployed separately on Vercel)
+apps
+
+# Tests, docs, scratch
+tests
+docs
+test_media_package
+*.md
+!README.md
+
+# Secrets and local env — never ship these
+.env
+.env.*
+
+# Python / tooling caches
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.ruff_cache
+.mypy_cache
+uv.lock
