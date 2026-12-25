@@ -432,24 +432,6 @@ Backend tests live in [`tests/`](tests/) and [`ml/tests/`](ml/tests/); web tests
 - **Secrets** live only in `.env` (gitignored). Never commit secrets, raw ORA data, derived subsets, or model weights.
 - **Attribution:** every model, dataset and asset is recorded in [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md). The ORA dataset is **CC BY-SA 4.0**; derived artefacts inherit ShareAlike. OpenStreetMap data is **ODbL**.
 
-## Project status
-
-Built against the spec breakdown in [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) (specs S0–S13):
-
-| Spec | Area | Status |
-|---|---|:--:|
-| [S0](docs/specs/s0-repo-and-environment/) | Repo & environment | ✅ |
-| [S1](docs/specs/s1-ora-data-ingestion/) | ORA data ingestion | ✅ |
-| [S2](docs/specs/s2-retrieval-and-outcome-model/) | Retrieval & outcome model (Gate 1 ✅) | ✅ |
-| [S3](docs/specs/s3-evaluation-harness/) | Evaluation harness | ✅ |
-| [S4](docs/specs/s4-safety-gate/) | Safety gate | ✅ |
-| [S5](docs/specs/s5-diagnosis-service/) | Diagnosis service | ✅ |
-| [S6](docs/specs/s6-web-app-core/) | Web app core | ✅ |
-| [S7](docs/specs/s7-interactive-explanation/) | Interactive explanation | ✅ |
-| [S8](docs/specs/s8-photo-and-audio-evidence/) | Photo & audio evidence | ✅ |
-| [S9](docs/specs/s9-real-world-help/) | Real-world help + passport | ✅ |
-| [S13](docs/specs/s13-live-guided-repair/) | Live Guided Repair | ✅ |
-
 ---
 
 <div align="center">
