@@ -10,14 +10,20 @@ Built solo for **[SLAY HACKS 2026](https://devpost.com/)** (Devpost).
 
 `Python 3.12` · `FastAPI` · `scikit-learn` · `sentence-transformers` · `React 18 + Vite` · `TypeScript` · `Tailwind`
 
+### ▶️ [Try the live app](https://web-seven-liard-92.vercel.app) &nbsp;·&nbsp; 🔌 [API](https://vercel-api-eta-plum.vercel.app/api/health) &nbsp;·&nbsp; 📊 [Measured results](#measured-results)
+
+*Mobile-first — open the live link on a phone for the intended experience. No account, no sign-in.*
+
 </div>
 
 ---
 
 ## Table of contents
 
+- [The problem](#the-problem)
 - [What it is](#what-it-is)
 - [Why it's different](#why-its-different)
+- [See it in action](#see-it-in-action)
 - [How it works](#how-it-works)
   - [System architecture](#system-architecture)
   - [End-to-end request flow](#end-to-end-request-flow)
@@ -29,12 +35,28 @@ Built solo for **[SLAY HACKS 2026](https://devpost.com/)** (Devpost).
   - [Find repair help near you](#find-repair-help-near-you)
 - [Repository map](#repository-map)
 - [Getting started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [1. Clone & install](#1-clone--install)
+  - [2. Configure environment](#2-configure-environment)
+  - [3. Run the app](#3-run-the-app)
+  - [4. Reproduce the ML artefacts & evaluation](#4-reproduce-the-ml-artefacts--evaluation)
+  - [Troubleshooting](#troubleshooting)
+- [Deployment](#deployment)
 - [API surface](#api-surface)
 - [Testing](#testing)
 - [Safety, privacy & licensing](#safety-privacy--licensing)
 - [Project status](#project-status)
 
 ---
+
+## The problem
+
+Every year households throw away mountains of small electrical devices — the EU alone generates millions of tonnes of e-waste annually, and a large share of discarded appliances were **repairable**. People bin them anyway for two reasons:
+
+1. **"Is it even worth fixing?"** There's no trustworthy, specific answer — just forum guesses and the manufacturer's incentive to sell you a new one.
+2. **"Is it safe for *me* to open this?"** A swollen battery or a sealed mains housing is genuinely dangerous, and generic advice doesn't know the difference.
+
+A single-shot "ask an LLM to look at a photo" tool makes this *worse*: it hallucinates confident diagnoses, invents success rates, and will happily walk someone into a hazard. The hard part isn't generating text — it's being **grounded** and **safe** enough to trust.
 
 ## What it is
 
@@ -54,6 +76,18 @@ Every number shown to a user traces back to **code or an evaluation file** — n
 - **The LLM only writes prose.** All percentages, counts and sample sizes are injected by code; a validator *rejects* any model output that contains digits and falls back to a template. See [`services/api/fixfirst/explain/validators.py`](services/api/fixfirst/explain/validators.py).
 - **The app works with no LLM and no media.** Template mode is both the demo path and the failure path — see [`services/api/fixfirst/explain/template.py`](services/api/fixfirst/explain/template.py).
 - **Evaluation is a first-class deliverable**, not an afterthought — bootstrap confidence intervals, random *and* temporal splits, a leakage audit, and honest failure analysis. See [`eval/results/summary.md`](eval/results/summary.md).
+
+---
+
+## See it in action
+
+> Real captures of the [live deployment](https://web-seven-liard-92.vercel.app). The free tier runs in deterministic **template mode** — it abstains ("can't tell yet") rather than guessing when there aren't enough closely-matching records.
+
+| | |
+|---|---|
+| **Landing — no account, no sign-in**<br/><img src="docs/screenshots/01-landing.jpg" alt="FixFirst landing page" width="420" /> | **Diagnosis report — verdict + calibrated odds**<br/><img src="docs/screenshots/02-report.jpg" alt="Diagnosis report with safety verdict and outcome odds" width="420" /> |
+| **Evidence Explorer — every number is traceable**<br/><img src="docs/screenshots/03-evidence-explorer.jpg" alt="Evidence Explorer showing the real repair cases behind the estimate" width="420" /> | **Deterministic hard stop — swollen battery**<br/><img src="docs/screenshots/04-safety-hard-stop.jpg" alt="DO NOT DIY hard stop with emergency warning and no repair steps" width="420" /> |
+| **Live Guided Repair — one safe step at a time**<br/><img src="docs/screenshots/05-guided-repair.jpg" alt="Live Guided Repair walking through a safe unplugged check" width="420" /> | **Nearby repair shops on an interactive map**<br/><img src="docs/screenshots/06-nearby-map.jpg" alt="Interactive OpenStreetMap map with numbered pins for nearby repair shops" width="420" /> |
 
 ---
 
@@ -234,7 +268,21 @@ Code: session orchestration [`services/api/fixfirst/repair/service.py`](services
 
 When a device needs a professional, FixFirst finds real, nearby repair shops and community repair events — using the **keyless, free** [OpenStreetMap](https://www.openstreetmap.org/) stack ([Nominatim](https://nominatim.openstreetmap.org/) for geocoding + [Overpass](https://overpass-api.de/) for `craft=electronics_repair` / `shop=appliance` within ~5 km). No API key, no billing, ODbL-attributed. The decision and query are documented in [`docs/TECHNICIAN_PORTAL_BRAINSTORM.md`](docs/TECHNICIAN_PORTAL_BRAINSTORM.md).
 
-Code: [`services/api/fixfirst/nearby.py`](services/api/fixfirst/nearby.py) · UI [`apps/web/src/components/report/`](apps/web/src/components/report/). Tests: [`tests/test_nearby.py`](tests/test_nearby.py).
+Results render both as an accessible list **and** on an interactive [Leaflet](https://leafletjs.com/) map — enter a postcode, get the shops back as numbered pins:
+
+<div align="center">
+  <img src="docs/screenshots/06-nearby-map.jpg" alt="The nearby-repair-shops map: an interactive OpenStreetMap with numbered pins matching the result list, inside a SAFE-TO-TRY report" width="760" />
+</div>
+
+How the map is built — small, safe, and progressive:
+
+- **Pins match the list.** Each shop is a numbered [`L.divIcon`](apps/web/src/components/report/ShopMap.tsx) whose number is the same as its row in the list below the map; the view auto-`fitBounds` around them (and zooms to a single result). Each pin opens a popup with the shop name, kind, distance, and a *"View on OpenStreetMap ↗"* link.
+- **It's additive and accessible.** The list is the primary, screen-reader representation; the whole report works with the map absent. The map container is `role="img"` with a descriptive `aria-label`, and only mounts when shops actually carry coordinates.
+- **Lazy & SSR-safe.** Leaflet and its CSS are brought in with a **dynamic `import()`** inside the effect, so they never enter the initial JS bundle (code-split into their own lazy chunk) and never execute during server-side rendering / the static view test.
+- **Untrusted OSM text is escaped.** Shop names and kinds come from OpenStreetMap — treated as data, never markup. They pass through an `escapeHtml()` helper before being placed in popup HTML, and URLs are `encodeURI`-wrapped with `rel="noopener noreferrer"`.
+- **Attribution is baked in.** The OSM tile layer carries the required `© OpenStreetMap contributors` credit (ODbL); recorded in [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md) alongside Leaflet (BSD-2-Clause).
+
+Code: map component [`apps/web/src/components/report/ShopMap.tsx`](apps/web/src/components/report/ShopMap.tsx) · list + wiring [`apps/web/src/components/report/NearbyShops.tsx`](apps/web/src/components/report/NearbyShops.tsx) · pin styles in [`apps/web/src/index.css`](apps/web/src/index.css) · backend lookup [`services/api/fixfirst/nearby.py`](services/api/fixfirst/nearby.py). Tests: [`tests/test_nearby.py`](tests/test_nearby.py) and [`apps/web/src/components/report/__tests__/nearby-shops.test.tsx`](apps/web/src/components/report/__tests__/nearby-shops.test.tsx) (map present with coordinates; omitted when they're absent).
 
 ---
 
@@ -264,28 +312,92 @@ Per-area steering lives in [`docs/steering/`](docs/steering/): [product](docs/st
 
 ## Getting started
 
-**Requirements:** [`uv`](https://docs.astral.sh/uv/), Node ≥ 22, Python 3.12 (managed by `uv`). No Homebrew needed; `ffmpeg` arrives via a PyPI package in the venv.
+Everything below is reproducible from a clean machine. The quick start (steps 1–3) gets the **full app running in template mode with zero external services** — no LLM key, no dataset download. Step 4 reproduces the ML artefacts and evaluation from the raw dataset.
+
+> **Platform note:** developed on macOS (Apple Silicon) and Linux. On Windows, use **WSL2** — the `Makefile` and helper scripts are POSIX shell. Everything is CPU-only; no GPU required.
+
+### Prerequisites
+
+| Tool | Version | Why / install |
+|---|---|---|
+| [`uv`](https://docs.astral.sh/uv/) | latest | Manages the Python 3.12 venv & deps. `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| **Node.js** | ≥ 22 | Web app (Vite + React). [nodejs.org](https://nodejs.org/) or `nvm install 22` |
+| **Python** | 3.12 | Installed *for you* by `uv` — no system Python needed |
+| **git** | any | to clone |
+
+No Homebrew, no system `ffmpeg`, and no database required — `ffmpeg` arrives as a PyPI wheel inside the venv, and all data is file-based.
+
+### 1. Clone & install
 
 ```bash
-make setup            # create .venv (Python 3.12) via uv + install web deps
-cp .env.example .env  # fill in placeholders; never commit .env
+git clone https://github.com/abdulsamadplayground/SLAY_HACK.git
+cd SLAY_HACK
+make setup            # creates .venv (Python 3.12) via uv + installs web deps
 ```
 
-The `.env` holds an optional OpenAI-compatible LLM key. **Without it the app still runs fully in template mode.**
+`make setup` runs [`scripts/setup.sh`](scripts/setup.sh): it creates the `uv`-managed virtualenv, installs the Python project (API + ML stack), and installs `apps/web` npm packages.
+
+### 2. Configure environment
 
 ```bash
-make dev    # run API + web dev servers together
-make api    # API only  (http://localhost:8000)
-make web    # web only  (http://localhost:5173)
+cp .env.example .env   # never commit .env — it is gitignored
 ```
 
-The ML artefacts (vector index + calibrated model) are offline-built and gitignored; regenerate them with:
+The `.env` holds an **optional** OpenAI-compatible LLM key (`FIXFIRST_LLM_*`). **Leave it blank and the app runs fully** — the explanation service falls back to deterministic **template mode**, which is both the demo path and the failure path. A key only upgrades the *prose*; it can never change a verdict or a number.
+
+### 3. Run the app
 
 ```bash
-make ingest   # clean ORA → data/cleaned/
-make train    # build index + train & calibrate models
-make eval     # reproduce eval/results/ from scratch
+make dev     # API (background) + web dev server together  → http://localhost:5173
+# or run them separately:
+make api     # FastAPI only           → http://localhost:8000  (docs at /docs)
+make web     # Vite dev server only    → http://localhost:5173  (proxies /api → :8000)
 ```
+
+Open **http://localhost:5173** (or the live link above) and run a diagnosis. The repo ships with a committed **sample report** so the full predictive UI — calibrated odds, Evidence Explorer, Guided Repair — is explorable even before you build the ML artefacts. Ports are overridable: `API_PORT=9000 WEB_PORT=3000 make dev`.
+
+### 4. Reproduce the ML artefacts & evaluation
+
+The vector index, the calibrated model, and the raw dataset are **gitignored** (the dataset's CC BY-SA licence and size mean it isn't vendored). To rebuild everything from scratch:
+
+**a. Get the dataset.** FixFirst uses the **Open Repair Alliance** aggregate. Download the open dataset from [openrepair.org/open-data](https://openrepair.org/open-data/) and place the electrical-&-electronic (`eee`) aggregate CSV at the exact path the config expects:
+
+```
+data/raw/OpenRepairData_v0.3_aggregate_202607_eee.csv
+```
+
+(The expected path is defined in [`ml/config.py`](ml/config.py) as `RAW_CSV`; if you have a different ORA release, update that one constant.)
+
+**b. Build & evaluate:**
+
+```bash
+make ingest   # clean ORA → data/cleaned/  + regenerate docs/data-profile.md
+make train    # build the vector index + train & calibrate M1/M2/M3, pick by log loss
+make eval     # reproduce eval/results/ (metrics.json + summary.md) from scratch
+```
+
+The pipeline is deterministic (seed `20261220`): a fresh `make eval` reproduces the [Measured results](#measured-results) tables within bootstrap noise. Cleaning drops non-electrical / non-English / short / duplicate rows and scrubs PII; the leakage audit masks fix-describing phrases before training (see [`ml/leakage_audit.py`](ml/leakage_audit.py)).
+
+### Troubleshooting
+
+- **`venv missing - run: make setup`** — the Make targets look for `.venv/bin/*`; re-run `make setup`.
+- **`node`/`npm: command not found`** — Node isn't on `PATH`. This repo expects user-space Node (e.g. `~/.local/node/bin` or `nvm`); ensure it's exported before `make web`.
+- **Web can't reach the API** — the Vite dev server proxies `/api` to `http://localhost:8000`; make sure the API is up (`make api`) or override `VITE_API_TARGET`.
+- **`FileNotFoundError` on `make ingest`** — the ORA CSV isn't at `data/raw/…_eee.csv`; see step 4a. You do **not** need the dataset for steps 1–3.
+- **Port already in use** — set `API_PORT` / `WEB_PORT` as shown above.
+
+---
+
+## Deployment
+
+The live demo is deployed on **[Vercel](https://vercel.com/)**, split into two projects wired together by a `/api/*` rewrite:
+
+| Piece | Hosting | URL |
+|---|---|---|
+| Web (React PWA, static build) | Vercel static | [web-seven-liard-92.vercel.app](https://web-seven-liard-92.vercel.app) |
+| API (FastAPI, Python serverless) | Vercel serverless | [vercel-api-eta-plum.vercel.app](https://vercel-api-eta-plum.vercel.app/api/health) |
+
+The serverless entrypoint is [`deploy/vercel-api/index.py`](deploy/vercel-api/index.py); the rewrite that connects them is in [`apps/web/vercel.json`](apps/web/vercel.json). The deployed free tier runs in template mode (no LLM key in the hosted env), which is exactly the no-dependency path described above. CI (lint + tests + secrets scan) runs on every push via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## API surface
 
