@@ -1,0 +1,6 @@
+# Build artifacts copied in by sync.sh — regenerate, never commit.
+/fixfirst/
+/kb/
+# Vercel project linkage (local, machine-specific).
+/.vercel/
+__pycache__/
