@@ -66,7 +66,7 @@ describe("presentational pieces", () => {
       <SafetyStatusIndicator verdict="SAFE_TO_TRY" mode="scripted" />,
     );
     expect(html).toContain("Safe to try");
-    expect(html).toContain("Offline guide");
+    expect(html).toContain("Guided mode");
   });
 
   it("SafetyStatusIndicator surfaces a hazard flag", () => {

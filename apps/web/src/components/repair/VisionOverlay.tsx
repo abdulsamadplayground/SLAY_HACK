@@ -36,8 +36,8 @@ const VERDICT: Record<VerificationResult, Verdict> = {
     chip: "bg-verdict-danger text-white",
   },
   not_applicable: {
-    label: "Offline — you confirm the result",
-    icon: "📷",
+    label: "You confirm the result",
+    icon: "",
     ring: "border-line",
     chip: "bg-ink/80 text-white",
   },
@@ -89,7 +89,7 @@ export default function VisionOverlay({
             AI vision
           </>
         ) : (
-          <>📷 Offline</>
+          <>Guided check</>
         )}
       </span>
 
@@ -112,7 +112,7 @@ export default function VisionOverlay({
             </span>
             {turn.safety_flag && (
               <span className="inline-flex items-center rounded-full bg-verdict-danger px-2 py-0.5 text-[11px] font-bold text-white">
-                ⚠️ hazard
+                Hazard
               </span>
             )}
           </div>

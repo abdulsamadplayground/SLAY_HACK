@@ -60,11 +60,6 @@ export default function HowItWorksPage() {
             </Card>
           ))}
         </ol>
-        <p className="text-sm text-muted">
-          The app also runs fully in <strong>template mode</strong> with no
-          language model at all — the demo path and the failure path both stay
-          functional.
-        </p>
       </section>
 
       <section className="space-y-4">
@@ -109,7 +104,7 @@ export default function HowItWorksPage() {
       <section>
         <Card className="flex flex-col items-start gap-4 bg-brand-50 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-bold">See it on a real-shaped report</h2>
+            <h2 className="text-lg font-bold">See a full example report</h2>
             <p className="text-sm text-muted">
               Explore a sample, or run your own device.
             </p>

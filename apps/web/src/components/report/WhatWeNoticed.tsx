@@ -29,14 +29,12 @@ export default function WhatWeNoticed({
       </p>
       <ul className="mt-2 space-y-1.5 text-sm text-ink">
         {photos.map((p, i) => (
-          <li key={`photo-${i}`} className="flex items-start gap-2">
-            <span aria-hidden="true">📷</span>
+          <li key={`photo-${i}`} className="list-disc list-inside">
             <span>{p.note || p.label}</span>
           </li>
         ))}
         {audioText && (
-          <li className="flex items-start gap-2">
-            <span aria-hidden="true">🔊</span>
+          <li className="list-disc list-inside">
             <span>
               {audio?.descriptor || audio?.note}
               {audio?.descriptor && audio?.note && (

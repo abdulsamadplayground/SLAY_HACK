@@ -9,23 +9,23 @@ describe("explanation-mode badge", () => {
   it("labels an LLM-written explanation as AI", () => {
     const html = renderToStaticMarkup(<ExplanationModeBadge mode="llm" />);
     expect(html).toContain("AI explanation");
-    expect(html).not.toContain("Template explanation");
+    expect(html).not.toContain("Standard explanation");
   });
 
   it("labels a template explanation honestly", () => {
     const html = renderToStaticMarkup(<ExplanationModeBadge mode="template" />);
-    expect(html).toContain("Template explanation");
+    expect(html).toContain("Standard explanation");
     expect(html).not.toContain("AI explanation");
   });
 
   it("treats demo mode as a (non-AI) template explanation", () => {
     const html = renderToStaticMarkup(<ExplanationModeBadge mode="demo" />);
-    expect(html).toContain("Template explanation");
+    expect(html).toContain("Standard explanation");
   });
 
   it("defaults to the template label when mode is missing", () => {
     const html = renderToStaticMarkup(<ExplanationModeBadge />);
-    expect(html).toContain("Template explanation");
+    expect(html).toContain("Standard explanation");
     expect(html).not.toContain("AI explanation");
   });
 
@@ -34,7 +34,7 @@ describe("explanation-mode badge", () => {
     const llm = renderToStaticMarkup(<ExplanationModeBadge mode="llm" />);
     const tmpl = renderToStaticMarkup(<ExplanationModeBadge mode="template" />);
     expect(llm).toMatch(/AI explanation/);
-    expect(tmpl).toMatch(/Template explanation/);
+    expect(tmpl).toMatch(/Standard explanation/);
   });
 });
 
@@ -64,6 +64,6 @@ describe("explanation-mode badge inside the full report", () => {
         <DiagnosisReport report={template.report} />
       </MemoryRouter>,
     );
-    expect(html).toContain("Template explanation");
+    expect(html).toContain("Standard explanation");
   });
 });

@@ -25,7 +25,7 @@ export default function AgentTranscript({ turns }: { turns: AgentTurn[] }) {
               {t.source === "live" ? "live" : "guide"}
             </span>
             {t.safety_flag && (
-              <span className="text-verdict-danger">⚠️ hazard flagged</span>
+              <span className="text-verdict-danger">Hazard flagged</span>
             )}
           </div>
           <p>{t.message}</p>

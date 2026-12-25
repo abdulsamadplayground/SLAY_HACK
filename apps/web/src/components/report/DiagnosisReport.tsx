@@ -15,12 +15,6 @@ import ExplanationModeBadge from "./ExplanationModeBadge.tsx";
 import Pill from "../ui/Pill.tsx";
 import Button from "../ui/Button.tsx";
 
-const MODE_LABEL: Record<Report["mode"], string> = {
-  llm: "LLM explanation",
-  template: "Template mode (no LLM)",
-  demo: "Demo mode",
-};
-
 /**
  * Renders a full diagnosis report in the required order (ui-guidelines §3):
  * verdict → diagnosis prose → outcome odds (with n) → causes (cited) →
@@ -58,13 +52,9 @@ export default function DiagnosisReport({
   const chrome = (
     <div className="flex flex-wrap items-center gap-2 text-xs">
       {report.is_fixture && (
-        <Pill tone="warning">
-          Sample data (fixture) — illustrative, not measured
-        </Pill>
+        <Pill tone="warning">Illustrative figures</Pill>
       )}
-      <Pill tone="neutral">
-        {report.category_label} · {MODE_LABEL[report.mode]}
-      </Pill>
+      <Pill tone="neutral">{report.category_label}</Pill>
       {showPassportLink && (
         <Button
           variant="secondary"

@@ -5,9 +5,9 @@
 // before upload; the server enforces them again (and sniffs magic bytes).
 
 export const CATEGORIES = [
-  { id: "vacuum_cleaner", label: "Vacuum cleaner", icon: "🧹" },
-  { id: "power_tool", label: "Power tool", icon: "🔧" },
-  { id: "small_kitchen_appliance", label: "Small kitchen appliance", icon: "☕" },
+  { id: "vacuum_cleaner", label: "Vacuum cleaner" },
+  { id: "power_tool", label: "Power tool" },
+  { id: "small_kitchen_appliance", label: "Small kitchen appliance" },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];

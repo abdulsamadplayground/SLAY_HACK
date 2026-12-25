@@ -11,10 +11,9 @@ import Pill from "../ui/Pill.tsx";
  */
 export default function ExplanationModeBadge({ mode }: { mode?: ReportMode }) {
   const isLlm = mode === "llm";
-  const label = isLlm ? "AI explanation" : "Template explanation";
+  const label = isLlm ? "AI explanation" : "Standard explanation";
   return (
     <Pill tone={isLlm ? "brand" : "neutral"} className="print:border print:border-line">
-      <span aria-hidden="true">{isLlm ? "✨" : "📄"}</span>
       {label}
     </Pill>
   );

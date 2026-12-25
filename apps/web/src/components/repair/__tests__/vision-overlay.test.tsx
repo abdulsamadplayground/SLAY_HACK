@@ -67,11 +67,11 @@ describe("VisionOverlay", () => {
         analyzing={false}
       />,
     );
-    expect(html).toContain("hazard");
+    expect(html).toContain("Hazard");
     expect(html).toContain("confirm this"); // "AI couldn't confirm this" (apostrophe is HTML-encoded)
   });
 
-  it("is honest in offline mode — no claim that AI verified", () => {
+  it("is honest in guided mode — no claim that AI verified", () => {
     const html = renderToStaticMarkup(
       <VisionOverlay
         frameUrl="blob:frame"
@@ -79,8 +79,8 @@ describe("VisionOverlay", () => {
         analyzing={false}
       />,
     );
-    expect(html).toContain("Offline");
-    expect(html).toContain("you confirm");
+    expect(html).toContain("Guided check"); // honest non-AI source badge
+    expect(html).toContain("You confirm the result");
     expect(html).not.toContain("AI confirmed");
   });
 });

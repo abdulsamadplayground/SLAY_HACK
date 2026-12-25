@@ -42,7 +42,7 @@ export const VERDICT_TOKENS: Record<Verdict, VerdictToken> = {
   DO_NOT_DIY: {
     label: "Do not DIY",
     blurb: "This looks unsafe to repair yourself. Please get professional help.",
-    icon: "⛔",
+    icon: "✕",
     iconLabel: "Stop",
     textClass: "text-verdict-danger",
     bgClass: "bg-verdict-danger-bg",
@@ -78,7 +78,7 @@ export const OUTCOME_TOKENS: Record<Outcome, OutcomeToken> = {
   },
   repairable: {
     label: "Repairable",
-    icon: "🔧",
+    icon: "~",
     iconLabel: "Repairable",
     fillClass: "bg-outcome-repairable",
     softBgClass: "bg-outcome-repairable-bg",

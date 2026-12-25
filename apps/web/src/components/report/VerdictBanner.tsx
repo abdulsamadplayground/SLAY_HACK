@@ -16,10 +16,7 @@ export default function VerdictBanner({ safety }: { safety: SafetyBlock }) {
           role="alert"
           className="rounded-xl border-2 border-verdict-danger bg-verdict-danger-bg p-4 text-verdict-danger shadow-card"
         >
-          <p className="flex items-start gap-2 text-sm font-semibold">
-            <span aria-label="Emergency" role="img">
-              🚨
-            </span>
+          <p className="text-sm font-semibold">
             <span>{safety.emergency}</span>
           </p>
         </div>

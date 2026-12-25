@@ -23,6 +23,7 @@ import type {
 import Button from "../ui/Button.tsx";
 import AgentTranscript from "./AgentTranscript.tsx";
 import CameraFeed, { type CameraHandle } from "./CameraFeed.tsx";
+import CameraModal from "./CameraModal.tsx";
 import ExpertHandoff from "./ExpertHandoff.tsx";
 import RepairProgress from "./RepairProgress.tsx";
 import RepairStepPanel from "./RepairStepPanel.tsx";
@@ -68,6 +69,7 @@ export default function RepairSessionScreen({
   const [capturedFrameUrl, setCapturedFrameUrl] = useState<string | null>(null);
   const [verificationTurn, setVerificationTurn] = useState<AgentTurn | null>(null);
   const [analyzingFrame, setAnalyzingFrame] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const cameraRef = useRef<CameraHandle | null>(null);
   const narratedFor = useRef<string>(""); // guard so we narrate each step once
 
@@ -178,6 +180,19 @@ export default function RepairSessionScreen({
   // Revoke any held frame URL on unmount.
   useEffect(() => () => setFrame(null), [setFrame]);
 
+  // The live camera is needed only while a camera step is active and no frame
+  // has been frozen yet. Close the modal GRACEFULLY as soon as that stops being
+  // true — i.e. once a frame is captured or the step moves on. We never
+  // force-open it here; the user opens it with the "Open camera" button.
+  const cameraStepLive =
+    (session.status === "DEVICE_IDENTIFICATION" ||
+      session.status === "WAITING_FOR_USER" ||
+      session.status === "CLARIFICATION_REQUIRED") &&
+    capturedFrameUrl === null;
+  useEffect(() => {
+    if (!cameraStepLive) setCameraOpen(false);
+  }, [cameraStepLive]);
+
   async function reportOutcome(working: boolean) {
     setBusy(true);
     try {
@@ -193,11 +208,6 @@ export default function RepairSessionScreen({
 
   const controls = controlsFor(session, lastVerification);
   const secondary = sessionControls(session);
-  const showCamera =
-    session.status === "DEVICE_IDENTIFICATION" ||
-    session.status === "WAITING_FOR_USER" ||
-    session.status === "VISUAL_VERIFICATION" ||
-    session.status === "CLARIFICATION_REQUIRED";
   const terminal = isTerminal(session.status);
   const askOutcome =
     session.status === "COMPLETED" && session.outcome_reported_by_user == null;
@@ -215,7 +225,7 @@ export default function RepairSessionScreen({
             aria-pressed={voiceOn}
             className="rounded-full border border-line px-3 py-1 text-xs font-medium"
           >
-            {voiceOn ? "🔊 Voice on" : "🔇 Voice off"}
+            {voiceOn ? "Voice on" : "Voice off"}
           </button>
           {onExit && (
             <Button variant="ghost" onClick={onExit} className="!px-2 !text-xs">
@@ -240,32 +250,56 @@ export default function RepairSessionScreen({
               session.status === "SAFETY_CHECK"
                 ? "Before we start: switch the device off and unplug it (or remove the battery), and let it cool."
                 : session.status === "DEVICE_IDENTIFICATION"
-                  ? "Point your camera at the device so we're working on the right thing."
+                  ? "Open the camera and show us the device so we're working on the right thing."
                   : undefined
             }
           />
           <AgentTranscript turns={turns} />
-          {capturedFrameUrl ? (
+          {capturedFrameUrl && (
             <VisionOverlay
               frameUrl={capturedFrameUrl}
               turn={verificationTurn}
               analyzing={analyzingFrame}
               live={session.session_mode === "live"}
             />
-          ) : (
-            showCamera && <CameraFeed ref={cameraRef} />
           )}
           {error && (
             <p role="alert" className="text-sm text-verdict-danger">
               {error}
             </p>
           )}
-          <SessionControls controls={controls} onEvent={onEvent} busy={busy} />
+          {cameraStepLive ? (
+            <Button variant="primary" block onClick={() => setCameraOpen(true)}>
+              Open camera
+            </Button>
+          ) : (
+            <SessionControls controls={controls} onEvent={onEvent} busy={busy} />
+          )}
           <div className="border-t border-line pt-3">
             <SessionControls controls={secondary} onEvent={onEvent} busy={busy} />
           </div>
         </>
       )}
+
+      <CameraModal
+        open={cameraOpen}
+        title={
+          session.status === "DEVICE_IDENTIFICATION"
+            ? "Show us your device"
+            : "Show the result"
+        }
+        subtitle={
+          session.status === "DEVICE_IDENTIFICATION"
+            ? "Point the camera at the device so we're working on the right thing."
+            : "Hold the camera steady on the part you worked on, then tap below."
+        }
+        onClose={() => setCameraOpen(false)}
+      >
+        <CameraFeed ref={cameraRef} />
+        <div className="mt-3">
+          <SessionControls controls={controls} onEvent={onEvent} busy={busy} />
+        </div>
+      </CameraModal>
 
       {askOutcome && (
         <section className="space-y-3 rounded-xl border border-line bg-white p-4 shadow-card">

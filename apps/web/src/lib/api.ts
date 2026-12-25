@@ -25,7 +25,7 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthStatus> {
     }
     return { ok: true, detail: "API reachable" };
   } catch {
-    return { ok: false, detail: "API not reachable (template mode)" };
+    return { ok: false, detail: "API not reachable" };
   }
 }
 

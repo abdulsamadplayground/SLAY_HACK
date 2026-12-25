@@ -38,17 +38,16 @@ export default function SafetyStatusIndicator({
       role="status"
       className={`flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium ${v.tone}`}
     >
-      <span aria-hidden="true">🛡️</span>
       <span className="font-bold">{v.label}</span>
       <span className="opacity-80">{v.blurb}</span>
       {mode && (
         <span className="ml-auto rounded-full bg-white/60 px-2 py-0.5 text-[11px] uppercase tracking-wide">
-          {mode === "live" ? "Live assistant" : "Offline guide"}
+          {mode === "live" ? "Live assistant" : "Guided mode"}
         </span>
       )}
       {safetyFlag && (
         <span className="w-full text-[11px] font-semibold">
-          ⚠️ The assistant flagged a possible hazard — stop and consider expert help.
+          The assistant flagged a possible hazard — stop and consider expert help.
         </span>
       )}
     </div>

@@ -6,7 +6,7 @@ const STEPS = [
   {
     n: 1,
     title: "Describe the fault",
-    body: "Pick a device type and say what's going wrong — add a photo or a short sound clip if it helps.",
+    body: "Pick a device type and say what's going wrong — add a photo or a short sound clip for a sharper match.",
   },
   {
     n: 2,
@@ -22,17 +22,14 @@ const STEPS = [
 
 const TRUST = [
   {
-    icon: "🔎",
     title: "Every number is traceable",
     body: "Percentages and counts are computed from real cases or an evaluation run — the model only writes prose.",
   },
   {
-    icon: "🛡️",
     title: "Safety is deterministic",
     body: "Three clear verdicts from coded rules, not the LLM. Hazards can only escalate, never be talked down.",
   },
   {
-    icon: "📊",
     title: "Grounded in real data",
     body: "Thousands of anonymised community repair records, cited case-by-case so you can check the evidence.",
   },
@@ -67,7 +64,7 @@ export default function HomePage() {
               </Link>
             </div>
             <p className="mt-3 text-xs text-muted">
-              Anonymous — no account, no sign-in. Works without a photo or sound.
+              Anonymous — no account, no sign-in.
             </p>
           </div>
         </div>
@@ -105,9 +102,6 @@ export default function HomePage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {TRUST.map((t) => (
               <Card key={t.title} className="space-y-2">
-                <span aria-hidden="true" className="text-2xl">
-                  {t.icon}
-                </span>
                 <h3 className="font-semibold">{t.title}</h3>
                 <p className="text-sm text-muted">{t.body}</p>
               </Card>

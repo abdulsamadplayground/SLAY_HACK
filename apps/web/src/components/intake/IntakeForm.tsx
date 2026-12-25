@@ -69,9 +69,6 @@ export default function IntakeForm({
                     : "border-line bg-white hover:border-brand-300 hover:bg-brand-50/50"
                 }`}
               >
-                <span aria-hidden="true" className="text-xl">
-                  {c.icon}
-                </span>
                 {c.label}
                 {active && (
                   <span aria-hidden="true" className="ml-auto text-brand-700">
