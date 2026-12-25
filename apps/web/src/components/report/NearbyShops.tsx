@@ -1,6 +1,7 @@
 import { useCallback, useId, useRef, useState } from "react";
 import { ApiError, fetchNearby } from "../../lib/api.ts";
 import type { NearbyResult } from "../../types/report.ts";
+import ShopMap from "./ShopMap.tsx";
 
 /**
  * Live "find repair shops near you" block (OpenStreetMap). Additive and lazy:
@@ -82,6 +83,9 @@ export function NearbyShopsView({
 
         {phase === "done" && result && result.status === "ok" && (
           <>
+            {result.shops.some(
+              (s) => Number.isFinite(s.lat) && Number.isFinite(s.lon),
+            ) && <ShopMap shops={result.shops} />}
             <ul className="space-y-2">
               {result.shops.map((s) => (
                 <li

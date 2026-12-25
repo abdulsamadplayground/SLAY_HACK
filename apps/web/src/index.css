@@ -43,6 +43,21 @@
   .card {
     @apply rounded-xl border border-line bg-white shadow-card;
   }
+
+  /* Numbered marker for the nearby-shops map (ShopMap). The number matches the
+     shop's position in the list below, so map and list read as one. */
+  .shop-pin {
+    @apply flex h-6 w-6 items-center justify-center rounded-full border-2
+      border-white bg-brand-700 text-xs font-bold text-white shadow-card;
+  }
+}
+
+/* Leaflet lays its own panes out with low z-indexes; keep the whole map
+   beneath the app's sticky header and any modal. The map lives inside a
+   rounded, clipped card, so this only affects tiles/controls within it. */
+.leaflet-container {
+  z-index: 0;
+  font: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {

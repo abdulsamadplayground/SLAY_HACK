@@ -59,6 +59,32 @@ describe("NearbyShopsView", () => {
     expect(html).toContain("OpenStreetMap contributors"); // attribution shown
   });
 
+  it("includes the map container when a result has shop coordinates", () => {
+    const html = render({ phase: "done", result: okResult });
+    // Map is Leaflet-driven and client-only; in SSR its container renders but
+    // empty. The list stays the accessible primary representation.
+    expect(html).toContain("Map of nearby repair shops");
+    expect(html).toContain("Near Appliances"); // list still present alongside
+  });
+
+  it("omits the map when no shop has usable coordinates", () => {
+    const html = render({
+      phase: "done",
+      result: {
+        ...okResult,
+        shops: [
+          {
+            ...okResult.shops[0],
+            lat: Number.NaN,
+            lon: Number.NaN,
+          },
+        ],
+      },
+    });
+    expect(html).not.toContain("Map of nearby repair shops");
+    expect(html).toContain("Near Appliances"); // list still renders
+  });
+
   it("shows the empty-state message for no_results", () => {
     const html = render({
       phase: "done",
