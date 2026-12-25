@@ -84,10 +84,11 @@ const CameraFeed = forwardRef<CameraHandle, { enabled?: boolean }>(
             return;
           }
           streamRef.current = stream;
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-            void videoRef.current.play().catch(() => {});
-          }
+          // Attaching here is not enough: at this point `mode` is still "init",
+          // so the <video> element isn't mounted and videoRef.current is null.
+          // The effect below attaches the stream once the element mounts in
+          // "live" mode — otherwise the badge reads "Camera on" over a black
+          // frame because srcObject was never set.
           setMode("live");
         })
         .catch(() => {
@@ -102,6 +103,16 @@ const CameraFeed = forwardRef<CameraHandle, { enabled?: boolean }>(
         streamRef.current = null;
       };
     }, [enabled]);
+
+    // Attach the stream once the <video> is mounted (it only renders in "live"
+    // mode). Keyed on `mode` so this runs right after setMode("live") mounts it.
+    useEffect(() => {
+      const v = videoRef.current;
+      if (mode === "live" && v && streamRef.current && v.srcObject !== streamRef.current) {
+        v.srcObject = streamRef.current;
+        void v.play().catch(() => {});
+      }
+    }, [mode]);
 
     useImperativeHandle(ref, () => ({
       capture: async () => {
