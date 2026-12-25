@@ -5,7 +5,9 @@ set -e
 status=0
 
 echo "== lint =="
-if command -v ruff >/dev/null 2>&1; then ruff check . || status=1; else echo "ruff missing (skipped)"; fi
+RUFF=$(command -v ruff || true)
+if [ -z "$RUFF" ] && [ -x .venv/bin/ruff ]; then RUFF=.venv/bin/ruff; fi
+if [ -n "$RUFF" ]; then "$RUFF" check . || status=1; else echo "ruff missing (skipped)"; fi
 if command -v node >/dev/null 2>&1 && [ -d apps/web/node_modules ]; then (cd apps/web && npm run lint) || status=1; else echo "web lint skipped (no node_modules)"; fi
 
 echo "== type-check =="

@@ -2,7 +2,6 @@
 name = "fixfirst-api"
 version = "0.1.0"
 description = "FixFirst API — intake, deterministic safety gate, diagnosis pipeline (FastAPI, CPU-only)."
-readme = "../../README.md"
 requires-python = ">=3.12"
 license = { text = "TBD" }
 

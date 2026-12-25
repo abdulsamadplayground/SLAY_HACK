@@ -34,9 +34,8 @@ sys.path.insert(0, str(REPO / "services" / "api"))
 
 def privacy_check() -> dict:
     """EXIF in the source is stripped by the service's sanitiser."""
-    from PIL import Image
-
     from fixfirst.uploads import IncomingFile, process_uploads
+    from PIL import Image
 
     src = PHOTOS / "04_exif_meta.jpg"
     before = dict(Image.open(src).getexif())
@@ -178,8 +177,8 @@ def _write_md(r: dict) -> None:
     lines = ["# FixFirst test-media pipeline results", ""]
     p = r["privacy"]
     lines += ["## 1. Privacy / EXIF strip",
-              f"- Source EXIF tags: **{p['source_exif_tags']}** → sanitised: "
-              f"**{p['sanitised_exif_tags']}** — {'✅ stripped' if p['stripped'] else '❌ NOT stripped'}",
+              (f"- Source EXIF tags: **{p['source_exif_tags']}** → sanitised: "
+               f"**{p['sanitised_exif_tags']}** — {'✅ stripped' if p['stripped'] else '❌ NOT stripped'}"),
               ""]
     lines += ["## 2. Media pipeline (multipart upload → analysis → findings)", "",
               "| Case | Photo | Audio | Verdict | Mode | Outcome (n) | Steps | Photo note | Audio flags | Result |",
@@ -194,8 +193,8 @@ def _write_md(r: dict) -> None:
             f"{'✅' if c['ok'] else '❌'} |")
     e = r["escalation"]
     lines += ["", "## 3. Hazard escalation (deterministic safety gate)",
-              f"- Injected photo flag `scorch_marks` → verdict **{e['verdict']}**, "
-              f"safe steps **{e['n_safe_steps']}** — {'✅ escalated, steps suppressed' if e['passed'] else '❌'}",
+              (f"- Injected photo flag `scorch_marks` → verdict **{e['verdict']}**, "
+               f"safe steps **{e['n_safe_steps']}** — {'✅ escalated, steps suppressed' if e['passed'] else '❌'}"),
               "", f"**Overall: {'✅ ALL PASS' if r['pass'] else '❌ FAILURES'}**", ""]
     (ROOT / "results.md").write_text("\n".join(lines))
 

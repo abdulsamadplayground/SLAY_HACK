@@ -10,14 +10,15 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with: { python-version: "3.12" }
       - name: Lint
-        run: uvx ruff check .
+        # Pin ruff so the enabled rule set is reproducible — an unpinned `uvx
+        # ruff` drifts with each release and can fail CI without a code change.
+        run: uvx ruff@0.17.8 check .
       - name: Tests
-        run: |
-          if [ -f services/api/pyproject.toml ]; then
-            uv run --project services/api pytest -q
-          else
-            echo "api package not created yet; unit tests pending"
-          fi
+        # Run the full suite from the root project (pytest testpaths = tests,
+        # services, ml) with the `dev` extra, which provides pytest. The
+        # services/api sub-project has neither pytest nor the ML deps the tests
+        # import, so it can't host this run.
+        run: uv run --extra dev pytest -q
   secrets-scan:
     runs-on: ubuntu-latest
     steps:

@@ -57,3 +57,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 extend-select = ["I"]  # import sorting
+
+[tool.ruff.lint.per-file-ignores]
+# The Vercel serverless shim must set FIXFIRST_KB_DIR before importing the app,
+# so the app import is intentionally not at the top of the module.
+"deploy/vercel-api/index.py" = ["E402"]

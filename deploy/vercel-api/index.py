@@ -14,7 +14,7 @@ from pathlib import Path
 
 os.environ.setdefault("FIXFIRST_KB_DIR", str(Path(__file__).parent / "kb"))
 
-from fixfirst.main import app  # noqa: E402
+from fixfirst.main import app
 
 # @vercel/python serves the module-level ASGI `app`.
 __all__ = ["app"]
