@@ -156,6 +156,7 @@ export default function RepairSessionScreen({
   const controls = controlsFor(session, lastVerification);
   const secondary = sessionControls(session);
   const showCamera =
+    session.status === "DEVICE_IDENTIFICATION" ||
     session.status === "WAITING_FOR_USER" ||
     session.status === "VISUAL_VERIFICATION" ||
     session.status === "CLARIFICATION_REQUIRED";
