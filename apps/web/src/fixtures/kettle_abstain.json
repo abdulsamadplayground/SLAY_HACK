@@ -25,12 +25,12 @@
   ],
   "next_steps": [
     {
-      "action_id": "ska-unplug-first",
+      "action_id": "common_unplug_cool",
       "text": "Unplug the kettle and let it cool before any check.",
       "preconditions": ["Device is switched off"]
     },
     {
-      "action_id": "ska-clean-base-contacts",
+      "action_id": "kitchen_clean_contacts",
       "text": "Wipe the base contacts and the kettle's connector with a dry cloth.",
       "stop_if": ["You see scorch marks, melting, or water in the base electrics"]
     }

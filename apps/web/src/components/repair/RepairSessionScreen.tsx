@@ -29,6 +29,7 @@ import RepairStepPanel from "./RepairStepPanel.tsx";
 import RepairSummaryView from "./RepairSummaryView.tsx";
 import SafetyStatusIndicator from "./SafetyStatusIndicator.tsx";
 import SessionControls from "./SessionControls.tsx";
+import VisionOverlay from "./VisionOverlay.tsx";
 
 /** Speak text if the browser supports it; silently no-op otherwise. */
 function speak(text: string): void {
@@ -63,8 +64,20 @@ export default function RepairSessionScreen({
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<RepairSummary | null>(null);
   const [voiceOn, setVoiceOn] = useState(false);
+  // The frozen frame the agent was shown + its read of it (the vision overlay).
+  const [capturedFrameUrl, setCapturedFrameUrl] = useState<string | null>(null);
+  const [verificationTurn, setVerificationTurn] = useState<AgentTurn | null>(null);
+  const [analyzingFrame, setAnalyzingFrame] = useState(false);
   const cameraRef = useRef<CameraHandle | null>(null);
   const narratedFor = useRef<string>(""); // guard so we narrate each step once
+
+  // Swap a held object URL, revoking the previous one so frames don't leak.
+  const setFrame = useCallback((url: string | null) => {
+    setCapturedFrameUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return url;
+    });
+  }, []);
 
   const step = currentStep(session);
   const safetyFlag = turns.length > 0 && turns[turns.length - 1].safety_flag;
@@ -117,13 +130,22 @@ export default function RepairSessionScreen({
         setSession(next);
         // Entering verification: send the frame for the agent to read. The turn
         // records the agent's read on the server-side step; the server still
-        // decides whether VERIFY_CONFIRMED is allowed.
+        // decides whether VERIFY_CONFIRMED is allowed. We freeze the exact frame
+        // and overlay the agent's real read of it (the vision overlay).
         if (next.status === "VISUAL_VERIFICATION") {
-          const turn = await repairTurn(next.id, {
-            frame,
-            userMessage: "Here's the result.",
-          });
-          pushTurn(turn);
+          if (frame) setFrame(URL.createObjectURL(frame));
+          setVerificationTurn(null);
+          setAnalyzingFrame(true);
+          try {
+            const turn = await repairTurn(next.id, {
+              frame,
+              userMessage: "Here's the result.",
+            });
+            pushTurn(turn);
+            setVerificationTurn(turn);
+          } finally {
+            setAnalyzingFrame(false);
+          }
         }
       } catch (e) {
         setError(
@@ -137,8 +159,24 @@ export default function RepairSessionScreen({
         setBusy(false);
       }
     },
-    [session.id, pushTurn],
+    [session.id, pushTurn, setFrame],
   );
+
+  // Clear the frozen frame once we leave the verification states (next step,
+  // retry, or terminal) so the live camera returns and no frame URL leaks.
+  useEffect(() => {
+    if (
+      session.status !== "VISUAL_VERIFICATION" &&
+      session.status !== "CLARIFICATION_REQUIRED"
+    ) {
+      setFrame(null);
+      setVerificationTurn(null);
+      setAnalyzingFrame(false);
+    }
+  }, [session.status, setFrame]);
+
+  // Revoke any held frame URL on unmount.
+  useEffect(() => () => setFrame(null), [setFrame]);
 
   async function reportOutcome(working: boolean) {
     setBusy(true);
@@ -207,7 +245,16 @@ export default function RepairSessionScreen({
             }
           />
           <AgentTranscript turns={turns} />
-          {showCamera && <CameraFeed ref={cameraRef} />}
+          {capturedFrameUrl ? (
+            <VisionOverlay
+              frameUrl={capturedFrameUrl}
+              turn={verificationTurn}
+              analyzing={analyzingFrame}
+              live={session.session_mode === "live"}
+            />
+          ) : (
+            showCamera && <CameraFeed ref={cameraRef} />
+          )}
           {error && (
             <p role="alert" className="text-sm text-verdict-danger">
               {error}

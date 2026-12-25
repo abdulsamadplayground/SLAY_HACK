@@ -49,19 +49,22 @@
   ],
   "next_steps": [
     {
-      "action_id": "vac-unplug-inspect",
-      "text": "Unplug the vacuum before any check.",
-      "preconditions": ["Device is switched off"]
+      "action_id": "common_unplug_cool",
+      "text": "Switch the device off and unplug it at the wall (or remove the battery). Let it cool fully before touching it.",
+      "preconditions": ["Device is accessible"],
+      "stop_if": ["You see scorch marks, smell burning, or the plug is hot"]
     },
     {
-      "action_id": "vac-clear-hose",
-      "text": "Detach the hose and look through it for blockages; clear any debris.",
-      "stop_if": ["You see scorch marks or smell burning", "The hose is hot"]
+      "action_id": "vac_empty_clear",
+      "text": "Empty the dust container or bag and clear any visible blockage from the inlet, hose, and wand.",
+      "preconditions": ["Device is unplugged or battery removed"],
+      "stop_if": ["The blockage is inside a sealed motor housing"]
     },
     {
-      "action_id": "vac-clean-filter",
-      "text": "Remove and clean (or wash and fully dry) the filter per the manual.",
-      "stop_if": ["The filter is cracked or crumbling"]
+      "action_id": "vac_clean_filters",
+      "text": "Remove and clean the filters following the manual. Let washable filters dry completely (often 24 hours) before refitting.",
+      "preconditions": ["Device is unplugged or battery removed"],
+      "stop_if": ["A filter is torn or will not come clean"]
     }
   ],
   "help": [
